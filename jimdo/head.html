@@ -14,6 +14,8 @@ body.body,.jtpl-main{font-family:var(--mv-font)!important;background:#fff!import
 /* ヘッダーを低くして、読む場所を広くする */
 .jtpl-header__inner{padding:4px 10px!important}.jtpl-logo{padding:6px 0!important}.jtpl-logo .j-module{margin:2px 12px!important}.jtpl-navigation{padding:10px 0!important}
 .jtpl-logo img{max-height:62px!important;width:auto!important}
+/* スマホ・タブレット（Jimdoのメニューが三本線になる幅）：上のバーとロゴを重ねず、ヘッダーは固定しない */
+@media (max-width:1169px){.jtpl-header{position:relative!important}.jtpl-header__inner{padding:58px 10px 6px!important}.jtpl-logo{padding:0!important}}
 .jtpl-header .j-nav-variant-nested a,.jtpl-navigation a{font-family:var(--mv-font)!important;color:var(--mv-ink)!important;font-weight:500!important;font-size:14px!important;letter-spacing:.04em!important;padding:8px 12px!important;border-radius:999px!important;text-decoration:none!important;background:none!important;transform:none!important}
 .jtpl-header .j-nav-variant-nested a:hover,.jtpl-navigation a:hover{color:var(--mv-accent)!important;background:var(--mv-sky)!important}
 .jtpl-header .j-nav-current>a,.jtpl-header a.j-nav-current{color:var(--mv-accent)!important;background:var(--mv-sky)!important}
