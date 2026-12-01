@@ -202,4 +202,30 @@ label{color:var(--mv-text)!important}
 .mv-cta{background:linear-gradient(120deg,#2A6FB0,#1D5590);color:#fff;text-align:center}
 .mv-cta .mv-ttl{color:#fff!important}
 @media (max-width:600px){.mv{font-size:16px}.mv-v img{width:120px}.mv-btns .mv-btn{flex:1 1 100%;justify-content:center}.mv-head{gap:8px}.mv-notice,.mv-schedbox{padding:18px}}
+
+/* ===== 2026-12-01 追加：角ばった書体をなくす・文字の切れを防ぐ ===== */
+/* テンプレートや部品（メニュー・フッター・計算ツールなど）が決めた書体も、丸ゴシックに置き換える */
+#cc-inner *{font-family:var(--mv-font)!important}
+/* 見出しは明朝、英字の小見出しは欧文書体のまま */
+#cc-inner h1,#cc-inner h2,#cc-inner h3,#cc-inner .mv-ttl,#cc-inner .mv-lead,#cc-inner .mv-qc b,#cc-inner .mv-notice b,#cc-inner .mv-schedbox b,#cc-inner .mv-pts b{font-family:var(--mv-min)!important}
+#cc-inner .mv-en,#cc-inner .mv-hero__copy p,#cc-inner .mv-qc small,#cc-inner .mv-evv b{font-family:var(--mv-en)!important}
+/* PCでは、トップの動画と文字が最初の画面に収まる高さにする */
+@supports (height:100svh){.mv-hero{--h:clamp(460px,calc(100svh - 152px),820px)}}
+@supports not (height:100svh){.mv-hero{--h:clamp(460px,calc(100vh - 152px),820px)}}
+/* 案内のボタンで移動したとき、見出しが上の固定ヘッダーに隠れないようにする */
+html{scroll-behavior:smooth}
+#cc-inner [id^="mv-"]{scroll-margin-top:168px}
+/* 見出しは言葉の途中で切らず、行の長さをそろえる */
+#cc-inner h1,#cc-inner h2,#cc-inner h3,#cc-inner .mv-ttl,#cc-inner .mv-lead,#cc-inner .mv-qc b,#cc-inner .mv-notice b,#cc-inner .mv-schedbox b,#cc-inner .mv-vcap,#cc-inner .mv-rec figcaption{word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-wrap:balance}
+@supports (word-break:auto-phrase){#cc-inner h1,#cc-inner h2,#cc-inner h3,#cc-inner .mv-ttl,#cc-inner .mv-lead,#cc-inner .mv-qc b,#cc-inner .mv-notice b,#cc-inner .mv-schedbox b,#cc-inner .mv-vcap,#cc-inner .mv-rec figcaption{word-break:auto-phrase}}
+@media (max-width:900px){.mv-hero{--h:62vh}}
+@media (max-width:1169px){#cc-inner [id^="mv-"]{scroll-margin-top:12px}}
+/* 幅のせまいスマホでは、見出しとボタンの文字を少し小さくして収める */
+@media (max-width:400px){
+.mv-hero__copy h1{font-size:clamp(24px,7.6vw,30px)!important}
+.mv-ttl{font-size:clamp(26px,8vw,30px)!important}
+.mv-qc b{font-size:14.5px}.mv-qc small{font-size:12.5px}
+.mv-notice b{font-size:18px}.mv-schedbox b{font-size:18px}
+.mv-lead{font-size:17px}
+}
 </style>
