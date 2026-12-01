@@ -47,6 +47,10 @@ label{color:var(--mv-text)!important}
 .cc-scroll-top{background:var(--mv-accent)!important;color:#fff!important;border-radius:50%!important}
 
 /* トップページだけ：横いっぱいに使う */
+/* テンプレートの背景（動画）は使わず、背景を白にする */
+.jtpl-background-area{display:none!important}
+/* トップの帯を画面いっぱいに広げる（外枠で切れないように） */
+.cc-indexpage .jtpl-main{overflow:visible!important}
 /* トップページの古い部品は消さずに隠す（元に戻すときはこの2行を消す） */
 .cc-indexpage #cc-m-7770982651,.cc-indexpage #cc-m-7807128351,.cc-indexpage #cc-m-7794754751,.cc-indexpage #cc-m-7790614151,.cc-indexpage #cc-m-7790614051,.cc-indexpage #cc-m-7767419051,.cc-indexpage #cc-m-7767419151,.cc-indexpage #cc-m-6668417351,.cc-indexpage #cc-m-7792081551{display:none!important}
 .cc-indexpage #cc-m-7790612451{max-width:1100px;margin:48px auto!important;padding-left:16px!important;padding-right:16px!important}
