@@ -10,8 +10,10 @@ body.body,.jtpl-main{font-family:var(--mv-font)!important;background:#fff!import
 ::selection{background:var(--mv-accent);color:#fff}
 
 /* ヘッダーとメニュー */
-.jtpl-header{background:rgba(255,255,255,.94)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--mv-line)!important;box-shadow:none!important;position:sticky!important;top:0!important;z-index:1000!important}
-.jtpl-logo img{max-height:80px!important;width:auto!important}
+.jtpl-header{background:rgba(255,255,255,.94)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--mv-line)!important;box-shadow:0 0 0 100vmax rgba(255,255,255,.94)!important;clip-path:inset(0 -100vmax);padding:0!important;position:sticky!important;top:0!important;z-index:1000!important}
+/* ヘッダーを低くして、読む場所を広くする */
+.jtpl-header__inner{padding:4px 10px!important}.jtpl-logo{padding:6px 0!important}.jtpl-logo .j-module{margin:2px 12px!important}.jtpl-navigation{padding:10px 0!important}
+.jtpl-logo img{max-height:62px!important;width:auto!important}
 .jtpl-header .j-nav-variant-nested a,.jtpl-navigation a{font-family:var(--mv-font)!important;color:var(--mv-ink)!important;font-weight:500!important;font-size:14px!important;letter-spacing:.04em!important;padding:8px 12px!important;border-radius:999px!important;text-decoration:none!important;background:none!important;transform:none!important}
 .jtpl-header .j-nav-variant-nested a:hover,.jtpl-navigation a:hover{color:var(--mv-accent)!important;background:var(--mv-sky)!important}
 .jtpl-header .j-nav-current>a,.jtpl-header a.j-nav-current{color:var(--mv-accent)!important;background:var(--mv-sky)!important}
@@ -177,7 +179,7 @@ label{color:var(--mv-text)!important}
 /* 動画 */
 .mv-vids{display:flex;flex-wrap:wrap;gap:26px}
 .mv-vbig{flex:1.6 1 460px;min-width:0;color:#fff!important;text-decoration:none!important}
-.mv-vbig .mv-th{position:relative}
+.mv-vbig{display:block}.mv-vbig .mv-th{position:relative;display:block}.mv-vcap{display:block;margin-top:12px;font-weight:700;font-size:17px}
 .mv-vbig img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px}
 .mv-play{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center}
 .mv-vlist{flex:1 1 300px;min-width:0;display:grid;gap:16px;align-content:start}
