@@ -215,9 +215,10 @@ label{color:var(--mv-text)!important}
 /* 案内のボタンで移動したとき、見出しが上の固定ヘッダーに隠れないようにする */
 html{scroll-behavior:smooth}
 #cc-inner [id^="mv-"]{scroll-margin-top:168px}
-/* 見出しは言葉の途中で切らず、行の長さをそろえる */
-#cc-inner h1,#cc-inner h2,#cc-inner h3,#cc-inner .mv-ttl,#cc-inner .mv-lead,#cc-inner .mv-qc b,#cc-inner .mv-notice b,#cc-inner .mv-schedbox b,#cc-inner .mv-vcap,#cc-inner .mv-rec figcaption{word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-wrap:balance}
-@supports (word-break:auto-phrase){#cc-inner h1,#cc-inner h2,#cc-inner h3,#cc-inner .mv-ttl,#cc-inner .mv-lead,#cc-inner .mv-qc b,#cc-inner .mv-notice b,#cc-inner .mv-schedbox b,#cc-inner .mv-vcap,#cc-inner .mv-rec figcaption{word-break:auto-phrase}}
+/* 言葉の途中で改行しない（文の中の <wbr> の位置で改行する）。入りきらない時だけ途中で折る */
+.mv{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+.mv p,.mv li,.mv figcaption,.mv dd{text-wrap:pretty}
+#cc-inner h1,#cc-inner h2,#cc-inner h3,#cc-inner .mv-ttl,#cc-inner .mv-qc b,#cc-inner .mv-notice b,#cc-inner .mv-schedbox b,#cc-inner .mv-vcap{word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-wrap:balance}
 @media (max-width:900px){.mv-hero{--h:62vh}}
 @media (max-width:1169px){#cc-inner [id^="mv-"]{scroll-margin-top:12px}}
 /* 幅のせまいスマホでは、見出しとボタンの文字を少し小さくして収める */
