@@ -74,7 +74,7 @@
     '<header class="vdc-head"><div><b>症状の相談</b><small>VetDict・獣医師監修の参考情報</small></div>' +
     '<button type="button" class="vdc-close" aria-label="閉じる">×</button></header>' +
     '<div class="vdc-log" aria-live="polite"></div>' +
-    '<form class="vdc-input" autocomplete="off"><textarea rows="1" maxlength="400" placeholder="様子を教えてください（例：昨日から3回吐いた）" aria-label="様子を入力" disabled></textarea>' +
+    '<form class="vdc-input" autocomplete="off"><textarea rows="1" maxlength="400" placeholder="例：昨日から3回吐いた" aria-label="様子を入力" disabled></textarea>' +
     '<button type="submit" class="vdc-send" aria-label="送る" disabled><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="currentColor"/></svg></button></form>' +
     '</section>');
   var log = panel.querySelector('.vdc-log');
