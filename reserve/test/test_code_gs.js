@@ -60,7 +60,7 @@ function makeEnv() {
     console: { error() {}, log() {} },
     SpreadsheetApp: {
       getActiveSpreadsheet: () => ss,
-      newDataValidation: () => { const b = { requireValueInList: () => b, setAllowInvalid: () => b, build: () => ({}) }; return b; },
+      newDataValidation: () => { const b = { requireValueInList: () => b, requireDate: () => b, setAllowInvalid: () => b, build: () => ({}) }; return b; },
       getUi: () => ({ createMenu: () => { const m = { addItem: () => m, addSeparator: () => m, addToUi: () => m }; return m; } })
     },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
@@ -105,6 +105,8 @@ const dFar = addDays(today, 40); // 受付期間の外
 
 function freshEnv() {
   const env = makeEnv();
+  // 祝日で結果が日によって変わらないよう、ここまでの試験は祝日の休みを切っておく（祝日は下の試験で確かめる）
+  env.sheets['設定'].rows.forEach((r) => { if (r[0] === '祝日は休診') r[1] = 'いいえ'; });
   const days = env.sheets['診療日'];
   days.appendRow([d1, '診療日', '']);
   days.appendRow([dNurse, '看護師対応日', '']);
@@ -228,6 +230,152 @@ test('壊れた送信や長すぎる送信でも、落ちずに分かる返事�
   assert.ok(/^E/.test(bad.errorId));
   const long = JSON.parse(env.ctx.doPost({ postData: { contents: 'x'.repeat(30000) } }).content);
   assert.strictEqual(long.code, 'invalid');
+});
+
+// ===================== 祝日・休業予定 =====================
+
+test('祝日の計算：2026年と2027年（振替休日・国民の休日を含む）', () => {
+  const env = makeEnv();
+  const h26 = env.ctx.jpHolidays_(2026);
+  assert.deepStrictEqual(Object.keys(h26).sort(), [
+    '2026-01-01', '2026-01-12', '2026-02-11', '2026-02-23', '2026-03-20', '2026-04-29', '2026-05-03', '2026-05-04',
+    '2026-05-05', '2026-05-06', '2026-07-20', '2026-08-11', '2026-09-21', '2026-09-22', '2026-09-23', '2026-10-12',
+    '2026-11-03', '2026-11-23']);
+  assert.strictEqual(h26['2026-05-06'], '振替休日');
+  assert.strictEqual(h26['2026-09-22'], '国民の休日');
+  const h27 = env.ctx.jpHolidays_(2027);
+  assert.strictEqual(h27['2027-01-11'], '成人の日');
+  assert.strictEqual(h27['2027-03-21'], '春分の日');
+  assert.strictEqual(h27['2027-03-22'], '振替休日');
+  assert.strictEqual(h27['2027-09-23'], '秋分の日');
+  assert.ok(!h27['2027-09-22'], '2027年は国民の休日にならない');
+});
+
+function fixedEnv(todayStr) {
+  const env = makeEnv();
+  env.ctx.today_ = () => todayStr;
+  return env;
+}
+
+test('祝日は、診療日の表で「診療日」でも予約を受けない（設定で切れる）', () => {
+  const env = fixedEnv('2026-12-20');
+  const days = env.sheets['診療日'];
+  days.appendRow(['2027-01-01', '診療日', '']);   // 元日
+  days.appendRow(['2026-12-28', '診療日', '']);
+  let a = get(env);
+  const jan1 = a.days.find((x) => x.d === '2027-01-01');
+  assert.strictEqual(jan1.t, '休診日');
+  assert.strictEqual(jan1.n, '元日');
+  assert.strictEqual(post(env, baseBody('2027-01-01')).code, 'closed');
+  assert.strictEqual(post(env, baseBody('2026-12-28')).ok, true);
+  env.sheets['設定'].rows.forEach((r) => { if (r[0] === '祝日は休診') r[1] = 'いいえ'; });
+  a = get(env);
+  assert.strictEqual(a.days.find((x) => x.d === '2027-01-01').t, '診療日');
+});
+
+test('診療日の表にまだ入っていない祝日も「休み」として返す', () => {
+  const env = fixedEnv('2026-12-20');
+  const a = get(env);
+  const jan1 = a.days.find((x) => x.d === '2027-01-01');
+  assert.ok(jan1 && jan1.t === '休診日' && jan1.n === '元日');
+  assert.ok(!a.days.find((x) => x.d === '2026-12-28'), '入っていない普通の日は返さない（受け付けない）');
+});
+
+test('休業予定の「休診」は期間の全日を休みにし、お知らせを返す', () => {
+  const env = fixedEnv('2026-12-01');
+  const days = env.sheets['診療日'];
+  ['2026-12-10', '2026-12-11', '2026-12-12', '2026-12-14'].forEach((d) => days.appendRow([d, '診療日', '']));
+  env.sheets['休業予定'].appendRow(['2026/12/10', '2026/12/12', '休診', '学会のため']);
+  const a = get(env);
+  ['2026-12-10', '2026-12-11', '2026-12-12'].forEach((d) => {
+    const x = a.days.find((y) => y.d === d);
+    assert.strictEqual(x.t, '休診日', d);
+    assert.strictEqual(x.n, '学会のため');
+  });
+  assert.strictEqual(a.days.find((x) => x.d === '2026-12-14').t, '診療日');
+  assert.strictEqual(post(env, baseBody('2026-12-11')).code, 'closed');
+  assert.strictEqual(post(env, baseBody('2026-12-14')).ok, true);
+});
+
+test('午前休み・午後休みは、その半日だけ受けない（看護師対応日も）', () => {
+  const env = fixedEnv('2026-12-01');
+  const days = env.sheets['診療日'];
+  days.appendRow(['2026-12-08', '診療日', '']);
+  days.appendRow(['2026-12-09', '診療日', '']);
+  days.appendRow(['2026-12-15', '看護師対応日', '']);
+  days.appendRow(['2026-12-16', '午前診療', '']);
+  const off = env.sheets['休業予定'];
+  off.appendRow(['2026-12-08', '', '午前休み', '']);
+  off.appendRow(['2026-12-09', '2026-12-09', '午後休み', '院長外出']);
+  off.appendRow(['2026-12-15', '', '午前休み', '']);
+  off.appendRow(['2026-12-16', '', '午前休み', '']);
+  const a = get(env);
+  const t = (d) => a.days.find((x) => x.d === d).t;
+  assert.strictEqual(t('2026-12-08'), '午後診療');
+  assert.strictEqual(t('2026-12-09'), '午前診療');
+  assert.strictEqual(a.days.find((x) => x.d === '2026-12-09').n, '院長外出');
+  assert.strictEqual(t('2026-12-15'), '看護師（午後）');
+  assert.strictEqual(t('2026-12-16'), '休診日');
+  assert.strictEqual(JSON.stringify(a.cfg.typeSlots['看護師（午後）']), '["PM"]');
+  assert.strictEqual(post(env, baseBody('2026-12-08', { c1: { d: '2026-12-08', t: '10:00' } })).code, 'closed');
+  assert.strictEqual(post(env, baseBody('2026-12-08', { tel: '090-0000-0101', c1: { d: '2026-12-08', t: '14:00' } })).ok, true);
+  assert.strictEqual(post(env, baseBody('2026-12-09', { tel: '090-0000-0102', c1: { d: '2026-12-09', t: '14:00' } })).code, 'closed');
+  assert.strictEqual(post(env, baseBody('2026-12-15', { tel: '090-0000-0103', menu: 'medicine', c1: { d: '2026-12-15', t: '10:00' } })).code, 'closed');
+  assert.strictEqual(post(env, baseBody('2026-12-15', { tel: '090-0000-0104', menu: 'medicine', c1: { d: '2026-12-15', t: '14:00' } })).ok, true);
+  assert.strictEqual(post(env, baseBody('2026-12-15', { tel: '090-0000-0105', c1: { d: '2026-12-15', t: '14:00' } })).code, 'closed', '看護師の日に獣医師の診察は入れない');
+});
+
+test('「祝日でも診療」と入れた祝日は、診療日の表どおりに受ける', () => {
+  const env = fixedEnv('2026-12-28');
+  env.sheets['診療日'].appendRow(['2027-01-11', '午前診療', '']);   // 成人の日
+  env.sheets['休業予定'].appendRow(['2027-01-11', '', '祝日でも診療', '']);
+  const a = get(env);
+  assert.strictEqual(a.days.find((x) => x.d === '2027-01-11').t, '午前診療');
+  assert.strictEqual(post(env, baseBody('2027-01-11')).ok, true);
+});
+
+test('休業予定の表が壊れていても落ちない（区分の無い行・日付の無い行・逆の期間）', () => {
+  const env = fixedEnv('2026-12-01');
+  env.sheets['診療日'].appendRow(['2026-12-10', '診療日', '']);
+  env.sheets['診療日'].appendRow(['2026-12-11', '診療日', '']);
+  const off = env.sheets['休業予定'];
+  off.appendRow(['2026-12-10', '', '？', 'x']);
+  off.appendRow(['', '2026-12-10', '休診', 'x']);
+  off.appendRow(['2026-12-11', '2026-12-10', '休診', '']);
+  const a = get(env);
+  assert.strictEqual(a.ok, true);
+  assert.strictEqual(a.days.find((x) => x.d === '2026-12-10').t, '休診日', '逆の期間は入れ替えて使う');
+  assert.strictEqual(a.days.find((x) => x.d === '2026-12-11').n, 'お休み');
+});
+
+test('表を整えると、休業予定の表と「祝日は休診」の設定が足される（今ある設定は消さない）', () => {
+  const env = makeEnv();
+  assert.strictEqual(JSON.stringify(env.sheets['休業予定'].rows[0]), JSON.stringify(['開始日', '終了日', '区分', 'お知らせ（Web予約に表示）']));
+  const conf = env.sheets['設定'];
+  conf.rows = conf.rows.filter((r) => r[0] !== '祝日は休診');
+  conf.rows.forEach((r) => { if (r[0] === '1枠の上限') r[1] = 3; });
+  env.ctx.setup();
+  assert.ok(conf.rows.some((r) => r[0] === '祝日は休診' && r[1] === 'はい'));
+  assert.ok(conf.rows.some((r) => r[0] === '1枠の上限' && r[1] === 3));
+  assert.strictEqual(conf.rows.filter((r) => r[0] === '1枠の上限').length, 1);
+});
+
+test('来月の日付を入れる時、日曜と祝日に「休診日」を仮に入れる', () => {
+  const env = makeEnv();
+  env.ctx.addMonth_(1);
+  const rows = env.sheets['診療日'].rows.slice(1);
+  assert.ok(rows.length >= 28);
+  const y = +rows[0][0].slice(0, 4);
+  const hol = env.ctx.jpHolidays_(y);
+  rows.forEach((r) => {
+    const sunday = new Date(r[0] + 'T00:00:00Z').getUTCDay() === 0;
+    if (hol[r[0]]) {
+      assert.strictEqual(r[1], '休診日', r[0]);
+      assert.ok(r[2].includes(hol[r[0]]), r[0]);
+    } else {
+      assert.strictEqual(r[1], sunday ? '休診日' : '', r[0]);
+    }
+  });
 });
 
 console.log('\n' + passed + ' tests passed');

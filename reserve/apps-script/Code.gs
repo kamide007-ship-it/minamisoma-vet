@@ -10,14 +10,23 @@
  *
  * 表（シート）
  *   予約   … 申し込み1件につき1行。状態（仮予約/確定/キャンセル）と確定日時はスタッフが入れる
- *   診療日 … 日付と区分（診療日/午前診療/午後診療/看護師対応日/休診日）。スタッフが月に1回入れる
- *   設定   … 通知先メール・1枠の上限・受付する日数など
+ *   診療日   … 日付と区分（診療日/午前診療/午後診療/看護師対応日/休診日）。スタッフが月に1回入れる
+ *   休業予定 … 学会・年末年始などのお休み。開始日〜終了日と区分（休診/午前休み/午後休み/祝日でも診療）
+ *   設定     … 通知先メール・1枠の上限・受付する日数・祝日は休診にするか など
+ *
+ * 予約を受けない日（強い順）
+ *   1. 休業予定の表に入っている日（休診・午前休み・午後休み）
+ *   2. 祝日（設定の「祝日は休診」が「はい」の時。休業予定に「祝日でも診療」と入れた日は除く）
+ *   3. 診療日の表の区分。まだ入っていない日は受け付けない
  */
 
 var TZ = 'Asia/Tokyo';
 var SHEET_REQ = '予約';
 var SHEET_DAYS = '診療日';
 var SHEET_CONF = '設定';
+var SHEET_OFF = '休業予定';
+var OFF_HEADERS = ['開始日', '終了日', '区分', 'お知らせ（Web予約に表示）'];
+var OFF_KINDS = ['休診', '午前休み', '午後休み', '祝日でも診療'];
 
 var REQ_HEADERS = ['受付番号', '受付日時', '状態', '内容', '第1希望日', '第1希望時刻', '第2希望日', '第2希望時刻',
   '確定日', '確定時刻', '当院のご利用', 'お名前', 'ふりがな', '電話番号', 'メール', 'ご連絡の方法',
@@ -29,7 +38,9 @@ var TYPES = ['診療日', '午前診療', '午後診療', '看護師対応日', 
 
 var CFG = {
   slots: { AM: ['10:00', '10:30', '11:00', '11:30'], PM: ['14:00', '14:30', '15:00', '15:30'] },
-  typeSlots: { '診療日': ['AM', 'PM'], '午前診療': ['AM'], '午後診療': ['PM'], '看護師対応日': ['AM', 'PM'], '休診日': [] },
+  // 「看護師（午前）」「看護師（午後）」は、休業予定で看護師対応日の半日が休みになった時だけ使う（表では選ばない）
+  typeSlots: { '診療日': ['AM', 'PM'], '午前診療': ['AM'], '午後診療': ['PM'], '看護師対応日': ['AM', 'PM'],
+    '看護師（午前）': ['AM'], '看護師（午後）': ['PM'], '休診日': [] },
   vetTypes: ['診療日', '午前診療', '午後診療'],
   menus: [
     { key: 'general', group: 'vet', name: '一般診療・体調の相談', desc: '元気がない、吐く、下痢、皮膚のトラブルなど' },
@@ -49,7 +60,8 @@ var DEFAULTS = {
   '1枠の上限': 2,
   '受付する日数': 30,
   '病院名': '南相馬アニマルクリニック',
-  '電話番号': '0244-32-1583'
+  '電話番号': '0244-32-1583',
+  '祝日は休診': 'はい'
 };
 
 var SPECIES = ['犬', '猫', 'うさぎ', 'フェレット', '小鳥', 'ハムスター', 'モルモット', 'その他'];
@@ -81,12 +93,12 @@ function doPost(e) {
 
 function availability_() {
   var conf = readConf_();
-  var today = dstr_(new Date());
+  var today = today_();
   var last = addDays_(today, conf.windowDays + 1);
   var days = [];
-  var map = readDays_();
+  var map = readDays_(conf, today, last);
   Object.keys(map).sort().forEach(function (d) {
-    if (d >= today && d <= last) days.push({ d: d, t: map[d].t, m: map[d].m });
+    if (d >= today && d <= last) days.push({ d: d, t: map[d].t, m: map[d].m, n: map[d].n || '' });
   });
   return {
     ok: true, today: today, days: days, used: usedCounts_(today, last), cap: conf.cap,
@@ -94,7 +106,16 @@ function availability_() {
   };
 }
 
-function readDays_() {
+/** 今日（日本時間）。試験では差し替えて、決まった日付で確かめる */
+function today_() { return dstr_(new Date()); }
+
+/** 予約に使う日の区分。診療日の表に、祝日と休業予定を重ねたもの（from〜to の範囲） */
+function readDays_(conf, from, to) {
+  return applyOffDays_(readRawDays_(), readOffDays_(), conf.holidaysClosed, from, to);
+}
+
+/** 診療日の表に入っている、そのままの区分 */
+function readRawDays_() {
   var sh = sheet_(SHEET_DAYS);
   var out = {};
   if (!sh || sh.getLastRow() < 2) return out;
@@ -105,6 +126,137 @@ function readDays_() {
     if (d && TYPES.indexOf(t) >= 0) out[d] = { t: t, m: String(r[2] || '').trim() };
   });
   return out;
+}
+
+/** 休業予定の表。開始日・終了日・区分・お知らせ。区分が分からない行や日付の無い行は使わない */
+function readOffDays_() {
+  var sh = sheet_(SHEET_OFF);
+  var out = [];
+  if (!sh || sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues().forEach(function (r) {
+    var a = dstr_(r[0]), b = dstr_(r[1]) || a;
+    var kind = String(r[2] || '').trim();
+    if (!a || OFF_KINDS.indexOf(kind) < 0) return;
+    if (b < a) { var x = a; a = b; b = x; }
+    out.push({ from: a, to: b, kind: kind, note: String(r[3] || '').trim().slice(0, 40) });
+  });
+  return out;
+}
+
+/**
+ * 診療日の区分に、祝日と休業予定を重ねる。返す値は日付→{t: 区分, m: 表のメモ, n: 飼い主さん向けのお知らせ}。
+ * 休みの日は、診療日の表にまだ入っていなくても「休診日」として返す（予約の画面で「休み」と分かるように）。
+ */
+function applyOffDays_(raw, offs, holidaysClosed, from, to) {
+  var out = {};
+  Object.keys(raw).forEach(function (d) { out[d] = { t: raw[d].t, m: raw[d].m, n: '' }; });
+  if (!from || !to || to < from) return out;
+
+  var openOnHoliday = {};
+  offs.forEach(function (o) {
+    if (o.kind !== '祝日でも診療') return;
+    eachDay_(o.from, o.to, from, to, function (d) { openOnHoliday[d] = 1; });
+  });
+
+  if (holidaysClosed) {
+    var hol = jpHolidaysBetween_(from, to);
+    Object.keys(hol).forEach(function (d) {
+      if (openOnHoliday[d]) return;
+      out[d] = { t: '休診日', m: out[d] ? out[d].m : '', n: hol[d] };
+    });
+  }
+
+  offs.forEach(function (o) {
+    if (o.kind === '祝日でも診療') return;
+    eachDay_(o.from, o.to, from, to, function (d) {
+      var cur = out[d];
+      if (o.kind === '休診') {
+        out[d] = { t: '休診日', m: cur ? cur.m : '', n: o.note || 'お休み' };
+        return;
+      }
+      if (!cur) return; // 区分がまだ入っていない日は、そのまま受け付けない
+      var half = o.kind === '午前休み' ? 'AM' : 'PM';
+      cur.t = dropHalf_(cur.t, half);
+      cur.n = o.note || (half === 'AM' ? '午前はお休み' : '午後はお休み');
+    });
+  });
+  return out;
+}
+
+/** 区分から午前（AM）か午後（PM）を除いた区分 */
+function dropHalf_(type, half) {
+  var left = (CFG.typeSlots[type] || []).filter(function (h) { return h !== half; });
+  var nurse = type === '看護師対応日' || type === '看護師（午前）' || type === '看護師（午後）';
+  if (!left.length) return '休診日';
+  if (left.length === 2) return type;
+  if (nurse) return left[0] === 'AM' ? '看護師（午前）' : '看護師（午後）';
+  return left[0] === 'AM' ? '午前診療' : '午後診療';
+}
+
+/** a〜b のうち、from〜to に入る日ごとに fn を呼ぶ（長すぎる範囲でも from〜to の中だけ回る） */
+function eachDay_(a, b, from, to, fn) {
+  var d = a > from ? a : from, end = b < to ? b : to;
+  for (var i = 0; d <= end && i < 400; i++, d = addDays_(d, 1)) fn(d);
+}
+
+// ===================== 祝日 =====================
+
+/** from〜to（yyyy-MM-dd）の祝日。日付→祝日名 */
+function jpHolidaysBetween_(from, to) {
+  var out = {};
+  for (var y = +from.slice(0, 4); y <= +to.slice(0, 4); y++) {
+    var h = jpHolidays_(y);
+    Object.keys(h).forEach(function (d) { if (d >= from && d <= to) out[d] = h[d]; });
+  }
+  return out;
+}
+
+/**
+ * その年の日本の祝日（国民の祝日・振替休日・国民の休日）。日付→名前。
+ * 「国民の祝日に関する法律」の今の決まり（2020年以降）で計算する。春分・秋分は 1980〜2099年の近似式。
+ * 法律が変わった時（新しい祝日・移動など）は、ここを直す。
+ */
+function jpHolidays_(y) {
+  var h = {};
+  function ymd(m, d) { return y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2); }
+  function nthMonday(m, n) {
+    var w = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+    return 1 + ((8 - w) % 7) + (n - 1) * 7;
+  }
+  var k = y - 1980;
+  var shunbun = Math.floor(20.8431 + 0.242194 * k - Math.floor(k / 4));
+  var shubun = Math.floor(23.2488 + 0.242194 * k - Math.floor(k / 4));
+  h[ymd(1, 1)] = '元日';
+  h[ymd(1, nthMonday(1, 2))] = '成人の日';
+  h[ymd(2, 11)] = '建国記念の日';
+  h[ymd(2, 23)] = '天皇誕生日';
+  h[ymd(3, shunbun)] = '春分の日';
+  h[ymd(4, 29)] = '昭和の日';
+  h[ymd(5, 3)] = '憲法記念日';
+  h[ymd(5, 4)] = 'みどりの日';
+  h[ymd(5, 5)] = 'こどもの日';
+  h[ymd(7, nthMonday(7, 3))] = '海の日';
+  h[ymd(8, 11)] = '山の日';
+  h[ymd(9, nthMonday(9, 3))] = '敬老の日';
+  h[ymd(9, shubun)] = '秋分の日';
+  h[ymd(10, nthMonday(10, 2))] = 'スポーツの日';
+  h[ymd(11, 3)] = '文化の日';
+  h[ymd(11, 23)] = '勤労感謝の日';
+
+  var named = Object.keys(h).sort();
+  // 振替休日：祝日が日曜なら、その後のいちばん近い「祝日でない日」が休日
+  named.forEach(function (d) {
+    if (new Date(d + 'T00:00:00Z').getUTCDay() !== 0) return;
+    var x = addDays_(d, 1);
+    while (h[x]) x = addDays_(x, 1);
+    h[x] = '振替休日';
+  });
+  // 国民の休日：前の日と次の日が祝日で、その日が祝日でない日
+  named.forEach(function (d) {
+    var mid = addDays_(d, 1), next = addDays_(d, 2);
+    if (!h[mid] && named.indexOf(next) >= 0 && new Date(mid + 'T00:00:00Z').getUTCDay() !== 0) h[mid] = '国民の休日';
+  });
+  return h;
 }
 
 /** 埋まっている枠の数。確定日時があればそれを、無ければ第1希望を数える。キャンセルは数えない。 */
@@ -172,8 +324,8 @@ function submit_(b) {
   var id, c2note = '';
   try {
     var conf = readConf_();
-    var today = dstr_(new Date());
-    var dayMap = readDays_();
+    var today = today_();
+    var dayMap = readDays_(conf, today, addDays_(today, conf.windowDays + 1));
     var used = usedCounts_(today, addDays_(today, conf.windowDays + 1));
     var st1 = slotState_(b.c1, menu, conf, today, dayMap, used);
     if (st1 === 'full') return { ok: false, code: 'full', message: 'その時間は、たった今うまってしまいました。別の時間をお選びください。' };
@@ -334,7 +486,8 @@ function readConf_() {
     cap: cap >= 1 && cap <= 10 ? cap : DEFAULTS['1枠の上限'],
     windowDays: win >= 7 && win <= 90 ? win : DEFAULTS['受付する日数'],
     clinicName: String(conf['病院名']).trim() || DEFAULTS['病院名'],
-    tel: String(conf['電話番号']).trim() || DEFAULTS['電話番号']
+    tel: String(conf['電話番号']).trim() || DEFAULTS['電話番号'],
+    holidaysClosed: !/^(いいえ|しない|no|false|0)$/i.test(String(conf['祝日は休診']).trim())
   };
 }
 
@@ -390,27 +543,29 @@ function onOpen() {
 function addThisMonth() { addMonth_(0); }
 function addNextMonth() { addMonth_(1); }
 
-/** 指定した月の日付を「診療日」の表に足す（すでにある日付は足さない）。日曜は「休診日」を仮に入れる。 */
+/** 指定した月の日付を「診療日」の表に足す（すでにある日付は足さない）。日曜と祝日は「休診日」を仮に入れる。 */
 function addMonth_(offset) {
   setup();
   var now = new Date(Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd'T'12:00:00"));
   var y = now.getFullYear(), m = now.getMonth() + offset;
   var first = new Date(Date.UTC(y, m, 1));
   var sh = sheet_(SHEET_DAYS);
-  var have = readDays_();
+  var have = readRawDays_();
+  var hol = jpHolidays_(first.getUTCFullYear());
   var existing = {};
   if (sh.getLastRow() >= 2) sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().forEach(function (r) { existing[dstr_(r[0])] = 1; });
   var rows = [];
   for (var d = new Date(first); d.getUTCMonth() === first.getUTCMonth(); d.setUTCDate(d.getUTCDate() + 1)) {
     var s = d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
     if (existing[s] || have[s]) continue;
-    rows.push([s, d.getUTCDay() === 0 ? '休診日' : '', '']);
+    if (hol[s]) rows.push([s, '休診日', '祝日（' + hol[s] + '）']);
+    else rows.push([s, d.getUTCDay() === 0 ? '休診日' : '', '']);
   }
   if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, 3).setValues(rows);
   SpreadsheetApp.getActiveSpreadsheet().toast('日付を ' + rows.length + ' 日分 入れました。「区分」を選んでください。', 'Web予約', 6);
 }
 
-/** 3つの表を用意して、見出し・選べる項目・書式を整える（何度実行しても大丈夫） */
+/** 4つの表を用意して、見出し・選べる項目・書式を整える（何度実行しても大丈夫） */
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var req = ss.getSheetByName(SHEET_REQ) || ss.insertSheet(SHEET_REQ);
@@ -429,9 +584,18 @@ function setup() {
   days.getRange(2, 2, 500, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(TYPES, true).setAllowInvalid(false).build());
 
+  var off = ss.getSheetByName(SHEET_OFF) || ss.insertSheet(SHEET_OFF);
+  if (off.getLastRow() === 0) off.appendRow(OFF_HEADERS);
+  off.setFrozenRows(1);
+  off.getRange(1, 1, 1, OFF_HEADERS.length).setFontWeight('bold').setBackground('#FDEDEF');
+  off.getRange(2, 1, 300, 2).setNumberFormat('yyyy/mm/dd').setDataValidation(
+    SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(false).build());
+  off.getRange(2, 3, 300, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(OFF_KINDS, true).setAllowInvalid(false).build());
+
   var conf = ss.getSheetByName(SHEET_CONF) || ss.insertSheet(SHEET_CONF);
-  if (conf.getLastRow() === 0) {
-    Object.keys(DEFAULTS).forEach(function (k) { conf.appendRow([k, DEFAULTS[k]]); });
-    conf.getRange(1, 1, Object.keys(DEFAULTS).length, 1).setFontWeight('bold');
-  }
+  var haveKeys = {};
+  if (conf.getLastRow() >= 1) conf.getRange(1, 1, conf.getLastRow(), 1).getValues().forEach(function (r) { haveKeys[String(r[0]).trim()] = 1; });
+  Object.keys(DEFAULTS).forEach(function (k) { if (!haveKeys[k]) conf.appendRow([k, DEFAULTS[k]]); });
+  conf.getRange(1, 1, conf.getLastRow(), 1).setFontWeight('bold');
 }

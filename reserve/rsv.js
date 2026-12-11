@@ -28,7 +28,8 @@
     tel: '0244-32-1583',
     telHref: 'tel:0244321583',
     slots: { AM: ['10:00', '10:30', '11:00', '11:30'], PM: ['14:00', '14:30', '15:00', '15:30'] },
-    typeSlots: { '診療日': ['AM', 'PM'], '午前診療': ['AM'], '午後診療': ['PM'], '看護師対応日': ['AM', 'PM'], '休診日': [] },
+    typeSlots: { '診療日': ['AM', 'PM'], '午前診療': ['AM'], '午後診療': ['PM'], '看護師対応日': ['AM', 'PM'],
+      '看護師（午前）': ['AM'], '看護師（午後）': ['PM'], '休診日': [] },
     vetTypes: ['診療日', '午前診療', '午後診療'],
     windowDays: 30,
     cap: 2,
@@ -47,7 +48,8 @@
 
   var SPECIES = ['犬', '猫', 'うさぎ', 'フェレット', '小鳥', 'ハムスター', 'モルモット', 'その他'];
   var WD = ['日', '月', '火', '水', '木', '金', '土'];
-  var TYPE_SHORT = { '診療日': '診療', '午前診療': '午前', '午後診療': '午後', '看護師対応日': '看護', '休診日': '休み' };
+  var TYPE_SHORT = { '診療日': '診療', '午前診療': '午前', '午後診療': '午後', '看護師対応日': '看護',
+    '看護師（午前）': '看護', '看護師（午後）': '看護', '休診日': '休み' };
 
   // ---------- 状態 ----------
   var S = {
@@ -248,8 +250,9 @@
       var w = wday(d), info = map[d], t = info ? info.t : '';
       var cls = (w === 0 || t === '休診日') ? 'is-sun' : (w === 6 ? 'is-sat' : '');
       var badge = d === today ? '今日' : (TYPE_SHORT[t] || '未定');
-      html += '<th scope="col" class="' + cls + '"><span class="rsv-d">' + md(d) + '</span><span class="rsv-w">' + WD[w] + '</span>' +
-        '<span class="rsv-tb rsv-tb-' + esc(badge) + '">' + esc(badge) + '</span></th>';
+      var note = info && info.n ? info.n : '';
+      html += '<th scope="col" class="' + cls + '"' + (note ? ' title="' + esc(note) + '"' : '') + '><span class="rsv-d">' + md(d) + '</span><span class="rsv-w">' + WD[w] + '</span>' +
+        '<span class="rsv-tb rsv-tb-' + esc(badge) + '">' + esc(badge) + '</span>' + (note ? '<span class="rsv-tn">' + esc(note) + '</span>' : '') + '</th>';
     });
     html += '</tr></thead><tbody>';
     var rows = CFG.slots.AM.concat(['__noon__']).concat(CFG.slots.PM);

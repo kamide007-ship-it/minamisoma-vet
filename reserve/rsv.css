@@ -94,6 +94,7 @@
 .rsv-tb-看護 { background: #FFF2DC; color: var(--r-amber); }
 .rsv-tb-休み { background: var(--r-pink); color: var(--r-red); }
 .rsv-tb-今日 { background: var(--r-ink); color: #fff; }
+.rsv-tn { display: block; margin-top: 2px; font-size: 10.5px; line-height: 1.3; font-weight: 400; color: var(--r-red); white-space: normal; word-break: keep-all; overflow-wrap: anywhere; max-width: 5.5em; margin-left: auto; margin-right: auto; }
 .rsv-time { font-size: 13px; font-weight: 700; color: var(--r-ink); background: #FBFCFE; }
 .rsv-noon th { background: #F6F9FC; font-size: 12.5px; color: var(--r-muted); font-weight: 500; padding: 4px 0; }
 .rsv-cell { display: grid; place-items: center; width: 100%; min-height: 44px; font: inherit; font-size: 18px; line-height: 1; border: 0; background: none; color: var(--r-text); }
