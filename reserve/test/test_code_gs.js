@@ -23,6 +23,7 @@ function makeEnv() {
     this.name = name; this.rows = [];
   }
   Sheet.prototype.getLastRow = function () { return this.rows.length; };
+  Sheet.prototype.getMaxRows = function () { return Math.max(1000, this.rows.length); };
   Sheet.prototype.appendRow = function (r) { this.rows.push(r.slice()); };
   Sheet.prototype.getRange = function (r, c, nr, nc) {
     const sh = this;

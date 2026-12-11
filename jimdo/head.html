@@ -63,7 +63,7 @@ label{color:var(--mv-text)!important}
 .cc-indexpage .jtpl-section-aside{display:none!important}
 .cc-indexpage .jtpl-section-main{float:none!important;width:100%!important;padding:0!important}
 .cc-indexpage .jtpl-content__inner{padding-top:0!important}
-.j-htmlCode:has(.mv){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+.j-htmlCode:has(.mv){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;overflow:visible!important}
 .cc-indexpage .j-hgrid{max-width:1100px;margin:0 auto 18px!important;border:0!important;box-shadow:none!important;padding:0 16px!important;background:none!important}
 .cc-indexpage .j-hgrid .j-imageSubtitle{margin:0!important}
 .cc-indexpage .j-hgrid img{box-shadow:0 10px 30px rgba(27,42,74,.12)}
@@ -256,7 +256,43 @@ html{scroll-behavior:smooth}
 
 /* 症状チャットのボタン（右下）と、トップ動画の「音楽をオン」が重ならないように左へずらす */
 @media (min-width:901px){.mv-sound{right:max(calc(var(--g) + 170px),calc(50vw - 600px + var(--g)))}}
+
+/* メニューの VetDict（別のサイト）：外に出るリンクだと分かる印 */
+.mv-nav-vetdict a::after{content:"\2197";margin-left:3px;font-size:.85em;opacity:.7}
 </style>
+
+<!-- メニューに VetDict（院長が作った疾患・薬品のデータベース）を足す。Web予約のすぐ後ろ。編集画面では足さない -->
+<script>
+(function () {
+  if (/[?&]cmsEdit=1/.test(location.search)) return;
+  function add() {
+    var uls = document.querySelectorAll('ul.j-nav-level-0');
+    for (var i = 0; i < uls.length; i++) {
+      var ul = uls[i];
+      if (ul.querySelector('.mv-nav-vetdict')) continue;
+      var li = document.createElement('li');
+      li.className = 'jmd-nav__list-item-0 mv-nav-vetdict';
+      var a = document.createElement('a');
+      a.href = 'https://vetdict.info/';
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.title = '院長が開発した動物の疾患・薬品のデータベース（新しいタブで開きます）';
+      a.textContent = 'VetDict（疾患・薬品DB）';
+      li.appendChild(a);
+      var after = null;
+      for (var j = 0; j < ul.children.length; j++) {
+        var x = ul.children[j].querySelector('a');
+        var h = x ? x.getAttribute('href') || '' : '';
+        try { h = decodeURIComponent(h); } catch (e) { /* そのまま */ }
+        if (/web予約/i.test(h)) { after = ul.children[j]; break; }
+      }
+      ul.insertBefore(li, after ? after.nextSibling : null);
+    }
+  }
+  if (document.readyState !== 'loading') add(); else document.addEventListener('DOMContentLoaded', add);
+  window.addEventListener('load', add);
+})();
+</script>
 
 <!-- 症状チャット（VetDict）：全ページの右下に表示 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kamide007-ship-it/minamisoma-vet@58b3566bfdbefca5a1faf88d2ab3174f11eb15ed/chat/vdchat.css" />

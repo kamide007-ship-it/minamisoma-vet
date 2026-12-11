@@ -588,9 +588,10 @@ function setup() {
   if (off.getLastRow() === 0) off.appendRow(OFF_HEADERS);
   off.setFrozenRows(1);
   off.getRange(1, 1, 1, OFF_HEADERS.length).setFontWeight('bold').setBackground('#FDEDEF');
-  off.getRange(2, 1, 300, 2).setNumberFormat('yyyy/mm/dd').setDataValidation(
+  var offRows = Math.max(1, off.getMaxRows() - 1);
+  off.getRange(2, 1, offRows, 2).setNumberFormat('yyyy/mm/dd').setDataValidation(
     SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(false).build());
-  off.getRange(2, 3, 300, 1).setDataValidation(
+  off.getRange(2, 3, offRows, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(OFF_KINDS, true).setAllowInvalid(false).build());
 
   var conf = ss.getSheetByName(SHEET_CONF) || ss.insertSheet(SHEET_CONF);
