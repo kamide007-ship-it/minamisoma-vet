@@ -244,10 +244,20 @@ html{scroll-behavior:smooth}
 .mv-cta .mv-ttl{text-align:center!important}
 .mv-cta .mv-btn{white-space:nowrap}
 @media (max-width:900px){.mv-qc.mv-qc--rsv{grid-column:1/-1;flex-direction:row;justify-content:center;text-align:left}}
+/* トップ：Web予約と症状の相談を、その場で入力できるように置く */
+.mv-book{padding:clamp(32px,4.5vw,56px) 0 clamp(8px,2vw,16px);background:linear-gradient(180deg,#fff 0,var(--mv-sky) 100%)}
+.mv-book__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);gap:clamp(20px,3vw,36px);align-items:start}
+.mv-book__rsv{background:#fff;border-radius:var(--mv-r);box-shadow:0 6px 26px rgba(27,42,74,.08);padding:clamp(20px,3vw,34px);min-width:0}
+.mv-book__chat{position:sticky;top:176px;min-width:0}
+.mv-book__lead{margin:0 0 12px;font-size:15px;line-height:1.8;color:var(--mv-muted)}
+.mv-book__lead b{display:block;font-family:var(--mv-min);font-weight:600;font-size:20px;color:var(--mv-ink);margin-bottom:2px}
+@media (max-width:1169px){.mv-book__chat{top:16px}}
+@media (max-width:900px){.mv-book__grid{grid-template-columns:minmax(0,1fr)}.mv-book__chat{position:static}.mv-book__rsv{padding:18px 16px}}
+
 /* 症状チャットのボタン（右下）と、トップ動画の「音楽をオン」が重ならないように左へずらす */
 @media (min-width:901px){.mv-sound{right:max(calc(var(--g) + 170px),calc(50vw - 600px + var(--g)))}}
 </style>
 
 <!-- 症状チャット（VetDict）：全ページの右下に表示 -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kamide007-ship-it/minamisoma-vet@cf7352568c15bd5ce5f4c0506ee9da1abb29cb8e/chat/vdchat.css" />
-<script src="https://cdn.jsdelivr.net/gh/kamide007-ship-it/minamisoma-vet@cf7352568c15bd5ce5f4c0506ee9da1abb29cb8e/chat/vdchat.js" data-api="https://vetdict.info" data-reserve="/web予約/" data-tel="0244-32-1583" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kamide007-ship-it/minamisoma-vet@98688fbd0f76ab3d991d95c5b27862b3180d7ae1/chat/vdchat.css" />
+<script src="https://cdn.jsdelivr.net/gh/kamide007-ship-it/minamisoma-vet@98688fbd0f76ab3d991d95c5b27862b3180d7ae1/chat/vdchat.js" data-api="https://vetdict.info" data-reserve="/web予約/" data-tel="0244-32-1583" defer></script>
