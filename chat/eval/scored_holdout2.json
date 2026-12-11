@@ -1,0 +1,1477 @@
+{
+ "before": [
+  {
+   "id": "X01",
+   "sp": "dog",
+   "text": "散歩の後からずっとハアハアして、ふらふらしています",
+   "level": "red",
+   "expect": [
+    "熱中症",
+    "心"
+   ],
+   "got": "blue",
+   "top3": [
+    "僧帽弁閉鎖不全症",
+    "動脈管開存症",
+    "特発性前庭疾患（老犬前庭症候群）"
+   ],
+   "tiers": [
+    "very_common",
+    "uncommon",
+    "common"
+   ],
+   "secs": 0.85,
+   "hit": false
+  },
+  {
+   "id": "X02",
+   "sp": "dog",
+   "text": "タバコを1本食べてしまったかもしれません",
+   "level": "red",
+   "expect": [
+    "中毒",
+    "ニコチン"
+   ],
+   "got": "red",
+   "top3": [],
+   "tiers": [],
+   "secs": 0.62,
+   "hit": false
+  },
+  {
+   "id": "X03",
+   "sp": "dog",
+   "text": "片目をしょぼしょぼさせて、涙が出ています",
+   "level": "amber",
+   "expect": [
+    "角膜",
+    "結膜炎",
+    "眼"
+   ],
+   "got": "blue",
+   "top3": [
+    "結膜炎",
+    "眼瞼内反症",
+    "角膜潰瘍"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "very_common"
+   ],
+   "secs": 0.36,
+   "hit": true
+  },
+  {
+   "id": "X04",
+   "sp": "dog",
+   "text": "お尻の横が腫れて、赤くなっています",
+   "level": "amber",
+   "expect": [
+    "肛門嚢",
+    "膿瘍"
+   ],
+   "got": "blue",
+   "top3": [
+    "肛門嚢疾患（肛門腺の詰まり・炎症）"
+   ],
+   "tiers": [
+    "very_common"
+   ],
+   "secs": 0.28,
+   "hit": true
+  },
+  {
+   "id": "X05",
+   "sp": "dog",
+   "text": "最近太ってきて、毛が薄くなりました",
+   "level": "blue",
+   "expect": [
+    "甲状腺",
+    "クッシング",
+    "肥満"
+   ],
+   "got": "amber",
+   "top3": [
+    "甲状腺機能低下症",
+    "精巣腫瘍（セルトリ細胞腫・女性化症候群）",
+    "脱毛症X"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "uncommon"
+   ],
+   "secs": 0.26,
+   "hit": true
+  },
+  {
+   "id": "X06",
+   "sp": "dog",
+   "text": "よく食べるのに痩せていきます",
+   "level": "blue",
+   "expect": [
+    "糖尿病",
+    "膵外分泌",
+    "寄生虫",
+    "甲状腺"
+   ],
+   "got": "blue",
+   "top3": [
+    "糖尿病",
+    "外分泌膵機能不全",
+    "腸管内部寄生虫症（回虫・条虫・鉤虫・鞭虫）"
+   ],
+   "tiers": [
+    "common",
+    "uncommon",
+    "very_common"
+   ],
+   "secs": 0.37,
+   "hit": true
+  },
+  {
+   "id": "X07",
+   "sp": "dog",
+   "text": "おしっこの回数が多くて、少ししか出ません",
+   "level": "amber",
+   "expect": [
+    "膀胱炎",
+    "尿路",
+    "結石"
+   ],
+   "got": "blue",
+   "top3": [
+    "尿路結石症",
+    "細菌性膀胱炎（尿路感染症）",
+    "糖尿病"
+   ],
+   "tiers": [
+    "common",
+    "very_common",
+    "common"
+   ],
+   "secs": 0.38,
+   "hit": true
+  },
+  {
+   "id": "X08",
+   "sp": "dog",
+   "text": "ジャンプしたあとから、キャンと鳴いて背中を丸めています",
+   "level": "amber",
+   "expect": [
+    "椎間板",
+    "脊髄",
+    "膵炎"
+   ],
+   "got": "blue",
+   "top3": [
+    "膝蓋骨脱臼",
+    "膵炎",
+    "肘関節形成不全"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "common"
+   ],
+   "secs": 0.36,
+   "hit": true
+  },
+  {
+   "id": "X09",
+   "sp": "dog",
+   "text": "首にしこりがいくつかあります",
+   "level": "amber",
+   "expect": [
+    "リンパ腫",
+    "リンパ節"
+   ],
+   "got": "amber",
+   "top3": [
+    "リンパ腫"
+   ],
+   "tiers": [
+    "common"
+   ],
+   "secs": 0.24,
+   "hit": true
+  },
+  {
+   "id": "X10",
+   "sp": "dog",
+   "text": "一日中ぐったりして、何も食べません",
+   "level": "amber",
+   "expect": [
+    "胃腸炎",
+    "膵炎",
+    "腎",
+    "肝"
+   ],
+   "got": "blue",
+   "top3": [
+    "急性胃腸炎（食餌性・非特異性）",
+    "ケンネルコフ",
+    "肥満細胞腫"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "common"
+   ],
+   "secs": 0.49,
+   "hit": true
+  },
+  {
+   "id": "X11",
+   "sp": "cat",
+   "text": "何度も吐いて、水も飲みません",
+   "level": "amber",
+   "expect": [
+    "胃腸炎",
+    "異物",
+    "膵炎",
+    "腎",
+    "閉塞"
+   ],
+   "got": "red",
+   "top3": [
+    "猫慢性嘔吐（特発性）",
+    "消化管異物閉塞",
+    "猫線状異物"
+   ],
+   "tiers": [
+    "very_common",
+    "very_common",
+    "very_common"
+   ],
+   "secs": 0.24,
+   "hit": true
+  },
+  {
+   "id": "X12",
+   "sp": "cat",
+   "text": "呼吸のたびにゼーゼー音がします",
+   "level": "amber",
+   "expect": [
+    "喘息",
+    "気管支",
+    "上部呼吸器"
+   ],
+   "got": "amber",
+   "top3": [
+    "猫喘息",
+    "フィラリア関連呼吸器疾患",
+    "猫慢性気管支炎"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "common"
+   ],
+   "secs": 0.48,
+   "hit": true
+  },
+  {
+   "id": "X13",
+   "sp": "cat",
+   "text": "目が白く濁ってきました",
+   "level": "amber",
+   "expect": [
+    "ぶどう膜炎",
+    "角膜",
+    "白内障",
+    "緑内障"
+   ],
+   "got": "amber",
+   "top3": [
+    "白内障",
+    "猫前部ぶどう膜炎",
+    "猫好酸球性角結膜炎"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "common"
+   ],
+   "secs": 0.17,
+   "hit": true
+  },
+  {
+   "id": "X14",
+   "sp": "cat",
+   "text": "体を舐めすぎて、お腹の毛が薄くなっています",
+   "level": "blue",
+   "expect": [
+    "心因性",
+    "アレルギー",
+    "膀胱炎",
+    "皮膚炎",
+    "過剰グルーミング"
+   ],
+   "got": "blue",
+   "top3": [
+    "心因性脱毛症",
+    "猫対称性脱毛症",
+    "ノミアレルギー性皮膚炎"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "very_common"
+   ],
+   "secs": 0.26,
+   "hit": true
+  },
+  {
+   "id": "X15",
+   "sp": "cat",
+   "text": "後ろ足がふらついて、高い所に登れなくなりました",
+   "level": "amber",
+   "expect": [
+    "糖尿病",
+    "関節",
+    "神経"
+   ],
+   "got": "amber",
+   "top3": [
+    "低カリウム血症性多発性筋症",
+    "変形性関節症",
+    "低カリウム血症"
+   ],
+   "tiers": [
+    "uncommon",
+    "common",
+    "common"
+   ],
+   "secs": 0.43,
+   "hit": true
+  },
+  {
+   "id": "X16",
+   "sp": "cat",
+   "text": "顔が腫れて、そこから膿が出ています",
+   "level": "amber",
+   "expect": [
+    "膿瘍",
+    "歯根"
+   ],
+   "got": "blue",
+   "top3": [
+    "心血管系真菌性疾患（猫）",
+    "猫咬傷膿瘍",
+    "慢性鼻副鼻腔炎"
+   ],
+   "tiers": [
+    "",
+    "very_common",
+    "common"
+   ],
+   "secs": 0.17,
+   "hit": true
+  },
+  {
+   "id": "X17",
+   "sp": "rabbit",
+   "text": "歯ぎしりをして、じっとしています",
+   "level": "amber",
+   "expect": [
+    "うっ滞",
+    "腹痛",
+    "鼓脹"
+   ],
+   "got": "blue",
+   "top3": [
+    "栄養性骨異栄養症",
+    "カルシウム欠乏症",
+    "爪過成長（ウサギ）"
+   ],
+   "tiers": [
+    "",
+    "",
+    "common"
+   ],
+   "secs": 0.25,
+   "hit": false
+  },
+  {
+   "id": "X18",
+   "sp": "rabbit",
+   "text": "耳の中にかさぶたがたくさんあります",
+   "level": "blue",
+   "expect": [
+    "耳ダニ",
+    "耳疥癬"
+   ],
+   "got": "amber",
+   "top3": [
+    "耳ダニ症",
+    "耳疥癬（プソロプテス・重度）"
+   ],
+   "tiers": [
+    "very_common",
+    ""
+   ],
+   "secs": 0.15,
+   "hit": true
+  },
+  {
+   "id": "X19",
+   "sp": "rabbit",
+   "text": "おしっこが赤いです",
+   "level": "amber",
+   "expect": [
+    "子宮",
+    "膀胱",
+    "赤色尿",
+    "結石"
+   ],
+   "got": "blue",
+   "top3": [
+    "赤色尿（非病的）",
+    "子宮内膜過形成",
+    "膀胱炎"
+   ],
+   "tiers": [
+    "common",
+    "uncommon",
+    "common"
+   ],
+   "secs": 0.45,
+   "hit": true
+  },
+  {
+   "id": "X20",
+   "sp": "guinea_pig",
+   "text": "モルモットの足の裏が腫れています",
+   "level": "blue",
+   "expect": [
+    "足底",
+    "ソアホック"
+   ],
+   "got": "amber",
+   "top3": [
+    "足底皮膚炎（グレードI・初期）",
+    "ブドウ球菌性足底皮膚炎",
+    "接触性皮膚炎"
+   ],
+   "tiers": [
+    "",
+    "very_common",
+    ""
+   ],
+   "secs": 0.16,
+   "hit": true
+  },
+  {
+   "id": "X21",
+   "sp": "chinchilla",
+   "text": "チンチラの毛が円形に抜けています",
+   "level": "blue",
+   "expect": [
+    "皮膚糸状菌",
+    "白癬",
+    "毛噛み"
+   ],
+   "got": "blue",
+   "top3": [
+    "ファースリップ（脱毛）",
+    "脱毛（産後）",
+    "皮膚糸状菌症（チンチラ）"
+   ],
+   "tiers": [
+    "very_common",
+    "",
+    "common"
+   ],
+   "secs": 0.28,
+   "hit": true
+  },
+  {
+   "id": "X22",
+   "sp": "ferret",
+   "text": "吐こうとして、口をくちゃくちゃしています",
+   "level": "amber",
+   "expect": [
+    "異物",
+    "胃潰瘍",
+    "インスリノーマ",
+    "閉塞"
+   ],
+   "got": "amber",
+   "top3": [
+    "歯科疾患・歯周病",
+    "歯の破折",
+    "インスリノーマ"
+   ],
+   "tiers": [
+    "very_common",
+    "",
+    "very_common"
+   ],
+   "secs": 0.19,
+   "hit": true
+  },
+  {
+   "id": "X23",
+   "sp": "bird",
+   "text": "尾を上下に動かして呼吸しています",
+   "level": "red",
+   "expect": [
+    "呼吸器",
+    "気嚢",
+    "アスペルギルス",
+    "肺炎"
+   ],
+   "got": "blue",
+   "top3": [],
+   "tiers": [],
+   "secs": 0.15,
+   "hit": false
+  },
+  {
+   "id": "X24",
+   "sp": "bird",
+   "text": "便が緑色で、元気がありません",
+   "level": "amber",
+   "expect": [
+    "オウム病",
+    "肝",
+    "クラミジア"
+   ],
+   "got": "red",
+   "top3": [
+    "亜鉛中毒急性型",
+    "鉛中毒慢性型",
+    "ロイコチトゾーン症"
+   ],
+   "tiers": [
+    "common",
+    "",
+    "uncommon"
+   ],
+   "secs": 0.17,
+   "hit": false
+  },
+  {
+   "id": "X25",
+   "sp": "hamster",
+   "text": "体にしこりができて、だんだん大きくなっています",
+   "level": "blue",
+   "expect": [
+    "腫瘍",
+    "膿瘍",
+    "脂肪腫"
+   ],
+   "got": "blue",
+   "top3": [
+    "パピローマ（乳頭腫）",
+    "皮膚メラノサイトーマ",
+    "基底細胞腫"
+   ],
+   "tiers": [
+    "",
+    "",
+    ""
+   ],
+   "secs": 0.16,
+   "hit": false
+  },
+  {
+   "id": "X26",
+   "sp": "reptile",
+   "text": "トカゲの脱皮がうまくいかず、指に皮が残っています",
+   "level": "blue",
+   "expect": [
+    "脱皮"
+   ],
+   "got": "blue",
+   "top3": [
+    "脱皮不全",
+    "ツツガムシ寄生症",
+    "ビオチン欠乏症"
+   ],
+   "tiers": [
+    "very_common",
+    "",
+    ""
+   ],
+   "secs": 0.14,
+   "hit": true
+  },
+  {
+   "id": "X27",
+   "sp": "reptile",
+   "text": "カメの目が腫れて開きません",
+   "level": "amber",
+   "expect": [
+    "ビタミンA",
+    "眼"
+   ],
+   "got": "red",
+   "top3": [
+    "スペクタクル下膿瘍",
+    "全眼球炎",
+    "ビタミンA欠乏症"
+   ],
+   "tiers": [
+    "",
+    "",
+    ""
+   ],
+   "secs": 0.14,
+   "hit": true
+  },
+  {
+   "id": "X28",
+   "sp": "horse",
+   "text": "後ろ足が腫れて、熱を持っています",
+   "level": "amber",
+   "expect": [
+    "蜂窩織炎",
+    "リンパ管炎",
+    "腫脹"
+   ],
+   "got": "blue",
+   "top3": [
+    "繋留性下肢浮腫(ストッキングアップ)",
+    "中手骨骨膜炎",
+    "凍傷"
+   ],
+   "tiers": [
+    "common",
+    "uncommon",
+    "rare"
+   ],
+   "secs": 0.13,
+   "hit": false
+  },
+  {
+   "id": "X29",
+   "sp": "horse",
+   "text": "咳が続いて、運動するとすぐ疲れます",
+   "level": "amber",
+   "expect": [
+    "喘息",
+    "IAD",
+    "RAO",
+    "気道"
+   ],
+   "got": "amber",
+   "top3": [
+    "馬喘息 (IAD/RAO)",
+    "咽頭リンパ濾胞過形成",
+    "反復性気道閉塞(喘鳴症)"
+   ],
+   "tiers": [
+    "common",
+    "uncommon",
+    "common"
+   ],
+   "secs": 0.26,
+   "hit": true
+  },
+  {
+   "id": "X30",
+   "sp": "horse",
+   "text": "急に立っていられなくなり、汗をびっしょりかいています",
+   "level": "red",
+   "expect": [
+    "疝痛",
+    "横紋筋",
+    "中毒"
+   ],
+   "got": "blue",
+   "top3": [],
+   "tiers": [],
+   "secs": 0.15,
+   "hit": false
+  }
+ ],
+ "after": [
+  {
+   "id": "X01",
+   "sp": "dog",
+   "text": "散歩の後からずっとハアハアして、ふらふらしています",
+   "level": "red",
+   "expect": [
+    "熱中症",
+    "心"
+   ],
+   "got": "blue",
+   "top3": [
+    "僧帽弁閉鎖不全症",
+    "特発性前庭疾患（老犬前庭症候群）",
+    "動脈管開存症"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "uncommon"
+   ],
+   "secs": 0.85,
+   "hit": false,
+   "symptoms": [
+    "rapid_breathing",
+    "ataxia"
+   ]
+  },
+  {
+   "id": "X02",
+   "sp": "dog",
+   "text": "タバコを1本食べてしまったかもしれません",
+   "level": "red",
+   "expect": [
+    "中毒",
+    "ニコチン"
+   ],
+   "got": "red",
+   "top3": [],
+   "tiers": [],
+   "secs": 0.62,
+   "hit": false,
+   "symptoms": []
+  },
+  {
+   "id": "X03",
+   "sp": "dog",
+   "text": "片目をしょぼしょぼさせて、涙が出ています",
+   "level": "amber",
+   "expect": [
+    "角膜",
+    "結膜炎",
+    "眼"
+   ],
+   "got": "blue",
+   "top3": [
+    "結膜炎",
+    "眼瞼内反症",
+    "角膜潰瘍"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "very_common"
+   ],
+   "secs": 0.36,
+   "hit": true,
+   "symptoms": [
+    "squinting",
+    "eye_discharge"
+   ]
+  },
+  {
+   "id": "X04",
+   "sp": "dog",
+   "text": "お尻の横が腫れて、赤くなっています",
+   "level": "amber",
+   "expect": [
+    "肛門嚢",
+    "膿瘍"
+   ],
+   "got": "blue",
+   "top3": [
+    "肛門嚢疾患（肛門腺の詰まり・炎症）"
+   ],
+   "tiers": [
+    "very_common"
+   ],
+   "secs": 0.28,
+   "hit": true,
+   "symptoms": [
+    "scooting"
+   ]
+  },
+  {
+   "id": "X05",
+   "sp": "dog",
+   "text": "最近太ってきて、毛が薄くなりました",
+   "level": "blue",
+   "expect": [
+    "甲状腺",
+    "クッシング",
+    "肥満"
+   ],
+   "got": "blue",
+   "top3": [
+    "甲状腺機能低下症",
+    "毛包虫症（ニキビダニ症）",
+    "脱毛症X"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "uncommon"
+   ],
+   "secs": 0.26,
+   "hit": true,
+   "symptoms": [
+    "hair_loss",
+    "weight_gain"
+   ]
+  },
+  {
+   "id": "X06",
+   "sp": "dog",
+   "text": "よく食べるのに痩せていきます",
+   "level": "blue",
+   "expect": [
+    "糖尿病",
+    "膵外分泌",
+    "寄生虫",
+    "甲状腺"
+   ],
+   "got": "blue",
+   "top3": [
+    "糖尿病",
+    "腸管内部寄生虫症（回虫・条虫・鉤虫・鞭虫）",
+    "外分泌膵機能不全"
+   ],
+   "tiers": [
+    "common",
+    "very_common",
+    "uncommon"
+   ],
+   "secs": 0.37,
+   "hit": true,
+   "symptoms": [
+    "increased_appetite",
+    "weight_loss"
+   ]
+  },
+  {
+   "id": "X07",
+   "sp": "dog",
+   "text": "おしっこの回数が多くて、少ししか出ません",
+   "level": "amber",
+   "expect": [
+    "膀胱炎",
+    "尿路",
+    "結石"
+   ],
+   "got": "blue",
+   "top3": [
+    "尿路結石症",
+    "細菌性膀胱炎（尿路感染症）",
+    "糖尿病"
+   ],
+   "tiers": [
+    "common",
+    "very_common",
+    "common"
+   ],
+   "secs": 0.38,
+   "hit": true,
+   "symptoms": [
+    "frequent_urination",
+    "straining_to_urinate"
+   ]
+  },
+  {
+   "id": "X08",
+   "sp": "dog",
+   "text": "ジャンプしたあとから、キャンと鳴いて背中を丸めています",
+   "level": "amber",
+   "expect": [
+    "椎間板",
+    "脊髄",
+    "膵炎"
+   ],
+   "got": "blue",
+   "top3": [
+    "膝蓋骨脱臼",
+    "膵炎",
+    "肘関節形成不全"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "common"
+   ],
+   "secs": 0.36,
+   "hit": true,
+   "symptoms": [
+    "reluctance_to_move",
+    "abdominal_pain"
+   ]
+  },
+  {
+   "id": "X09",
+   "sp": "dog",
+   "text": "首にしこりがいくつかあります",
+   "level": "amber",
+   "expect": [
+    "リンパ腫",
+    "リンパ節"
+   ],
+   "got": "amber",
+   "top3": [
+    "リンパ腫"
+   ],
+   "tiers": [
+    "common"
+   ],
+   "secs": 0.24,
+   "hit": true,
+   "symptoms": [
+    "swollen_lymph_nodes"
+   ]
+  },
+  {
+   "id": "X10",
+   "sp": "dog",
+   "text": "一日中ぐったりして、何も食べません",
+   "level": "amber",
+   "expect": [
+    "胃腸炎",
+    "膵炎",
+    "腎",
+    "肝"
+   ],
+   "got": "blue",
+   "top3": [
+    "急性胃腸炎（食餌性・非特異性）",
+    "ケンネルコフ",
+    "炎症性腸疾患"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "common"
+   ],
+   "secs": 0.49,
+   "hit": true,
+   "symptoms": [
+    "loss_of_appetite",
+    "lethargy"
+   ]
+  },
+  {
+   "id": "X11",
+   "sp": "cat",
+   "text": "何度も吐いて、水も飲みません",
+   "level": "amber",
+   "expect": [
+    "胃腸炎",
+    "異物",
+    "膵炎",
+    "腎",
+    "閉塞"
+   ],
+   "got": "red",
+   "top3": [
+    "猫慢性嘔吐（特発性）",
+    "消化管異物閉塞",
+    "猫線状異物"
+   ],
+   "tiers": [
+    "very_common",
+    "very_common",
+    "very_common"
+   ],
+   "secs": 0.24,
+   "hit": true,
+   "symptoms": [
+    "appetite_loss",
+    "vomiting"
+   ]
+  },
+  {
+   "id": "X12",
+   "sp": "cat",
+   "text": "呼吸のたびにゼーゼー音がします",
+   "level": "amber",
+   "expect": [
+    "喘息",
+    "気管支",
+    "上部呼吸器"
+   ],
+   "got": "amber",
+   "top3": [
+    "猫喘息",
+    "フィラリア関連呼吸器疾患",
+    "猫慢性気管支炎"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "common"
+   ],
+   "secs": 0.48,
+   "hit": true,
+   "symptoms": [
+    "wheezing"
+   ]
+  },
+  {
+   "id": "X13",
+   "sp": "cat",
+   "text": "目が白く濁ってきました",
+   "level": "amber",
+   "expect": [
+    "ぶどう膜炎",
+    "角膜",
+    "白内障",
+    "緑内障"
+   ],
+   "got": "amber",
+   "top3": [
+    "白内障",
+    "猫前部ぶどう膜炎",
+    "猫好酸球性角結膜炎"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "common"
+   ],
+   "secs": 0.17,
+   "hit": true,
+   "symptoms": [
+    "cloudiness_in_eyes"
+   ]
+  },
+  {
+   "id": "X14",
+   "sp": "cat",
+   "text": "体を舐めすぎて、お腹の毛が薄くなっています",
+   "level": "blue",
+   "expect": [
+    "心因性",
+    "アレルギー",
+    "膀胱炎",
+    "皮膚炎",
+    "過剰グルーミング"
+   ],
+   "got": "blue",
+   "top3": [
+    "心因性脱毛症",
+    "猫対称性脱毛症",
+    "ノミアレルギー性皮膚炎"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "very_common"
+   ],
+   "secs": 0.26,
+   "hit": true,
+   "symptoms": [
+    "excessive_grooming"
+   ]
+  },
+  {
+   "id": "X15",
+   "sp": "cat",
+   "text": "後ろ足がふらついて、高い所に登れなくなりました",
+   "level": "amber",
+   "expect": [
+    "糖尿病",
+    "関節",
+    "神経"
+   ],
+   "got": "amber",
+   "top3": [
+    "変形性関節症",
+    "低カリウム血症性多発性筋症",
+    "低カリウム血症"
+   ],
+   "tiers": [
+    "common",
+    "uncommon",
+    "common"
+   ],
+   "secs": 0.43,
+   "hit": true,
+   "symptoms": [
+    "muscle_weakness",
+    "reluctance_to_jump"
+   ]
+  },
+  {
+   "id": "X16",
+   "sp": "cat",
+   "text": "顔が腫れて、そこから膿が出ています",
+   "level": "amber",
+   "expect": [
+    "膿瘍",
+    "歯根"
+   ],
+   "got": "blue",
+   "top3": [
+    "心血管系真菌性疾患（猫）",
+    "猫咬傷膿瘍",
+    "慢性鼻副鼻腔炎"
+   ],
+   "tiers": [
+    "",
+    "very_common",
+    "common"
+   ],
+   "secs": 0.17,
+   "hit": true,
+   "symptoms": [
+    "draining_wound",
+    "facial_swelling"
+   ]
+  },
+  {
+   "id": "X17",
+   "sp": "rabbit",
+   "text": "歯ぎしりをして、じっとしています",
+   "level": "amber",
+   "expect": [
+    "うっ滞",
+    "腹痛",
+    "鼓脹"
+   ],
+   "got": "blue",
+   "top3": [
+    "栄養性骨異栄養症",
+    "カルシウム欠乏症",
+    "爪過成長（ウサギ）"
+   ],
+   "tiers": [
+    "",
+    "",
+    "common"
+   ],
+   "secs": 0.25,
+   "hit": false,
+   "symptoms": [
+    "teeth_grinding",
+    "lethargy"
+   ]
+  },
+  {
+   "id": "X18",
+   "sp": "rabbit",
+   "text": "耳の中にかさぶたがたくさんあります",
+   "level": "blue",
+   "expect": [
+    "耳ダニ",
+    "耳疥癬"
+   ],
+   "got": "amber",
+   "top3": [
+    "耳ダニ症",
+    "耳疥癬（プソロプテス・重度）"
+   ],
+   "tiers": [
+    "very_common",
+    ""
+   ],
+   "secs": 0.15,
+   "hit": true,
+   "symptoms": [
+    "ear_crusting"
+   ]
+  },
+  {
+   "id": "X19",
+   "sp": "rabbit",
+   "text": "おしっこが赤いです",
+   "level": "amber",
+   "expect": [
+    "子宮",
+    "膀胱",
+    "赤色尿",
+    "結石"
+   ],
+   "got": "blue",
+   "top3": [
+    "赤色尿（非病的）",
+    "膀胱炎",
+    "子宮内膜過形成"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "uncommon"
+   ],
+   "secs": 0.45,
+   "hit": true,
+   "symptoms": [
+    "blood_in_urine"
+   ]
+  },
+  {
+   "id": "X20",
+   "sp": "guinea_pig",
+   "text": "モルモットの足の裏が腫れています",
+   "level": "blue",
+   "expect": [
+    "足底",
+    "ソアホック"
+   ],
+   "got": "amber",
+   "top3": [
+    "足底皮膚炎（グレードI・初期）",
+    "ブドウ球菌性足底皮膚炎",
+    "接触性皮膚炎"
+   ],
+   "tiers": [
+    "",
+    "very_common",
+    ""
+   ],
+   "secs": 0.16,
+   "hit": true,
+   "symptoms": [
+    "foot_sores"
+   ]
+  },
+  {
+   "id": "X21",
+   "sp": "chinchilla",
+   "text": "チンチラの毛が円形に抜けています",
+   "level": "blue",
+   "expect": [
+    "皮膚糸状菌",
+    "白癬",
+    "毛噛み"
+   ],
+   "got": "blue",
+   "top3": [
+    "ファースリップ（脱毛）",
+    "脱毛（産後）",
+    "皮膚糸状菌症（チンチラ）"
+   ],
+   "tiers": [
+    "very_common",
+    "",
+    "common"
+   ],
+   "secs": 0.28,
+   "hit": true,
+   "symptoms": [
+    "circular_hair_loss"
+   ]
+  },
+  {
+   "id": "X22",
+   "sp": "ferret",
+   "text": "吐こうとして、口をくちゃくちゃしています",
+   "level": "amber",
+   "expect": [
+    "異物",
+    "胃潰瘍",
+    "インスリノーマ",
+    "閉塞"
+   ],
+   "got": "amber",
+   "top3": [
+    "歯科疾患・歯周病",
+    "歯の破折",
+    "インスリノーマ"
+   ],
+   "tiers": [
+    "very_common",
+    "",
+    "very_common"
+   ],
+   "secs": 0.19,
+   "hit": true,
+   "symptoms": [
+    "pawing_at_mouth"
+   ]
+  },
+  {
+   "id": "X23",
+   "sp": "bird",
+   "text": "尾を上下に動かして呼吸しています",
+   "level": "red",
+   "expect": [
+    "呼吸器",
+    "気嚢",
+    "アスペルギルス",
+    "肺炎"
+   ],
+   "got": "blue",
+   "top3": [],
+   "tiers": [],
+   "secs": 0.15,
+   "hit": false,
+   "symptoms": []
+  },
+  {
+   "id": "X24",
+   "sp": "bird",
+   "text": "便が緑色で、元気がありません",
+   "level": "amber",
+   "expect": [
+    "オウム病",
+    "肝",
+    "クラミジア"
+   ],
+   "got": "red",
+   "top3": [
+    "亜鉛中毒急性型",
+    "鉛中毒慢性型",
+    "ロイコチトゾーン症"
+   ],
+   "tiers": [
+    "common",
+    "",
+    "uncommon"
+   ],
+   "secs": 0.17,
+   "hit": false,
+   "symptoms": [
+    "diarrhea_green",
+    "lethargy"
+   ]
+  },
+  {
+   "id": "X25",
+   "sp": "hamster",
+   "text": "体にしこりができて、だんだん大きくなっています",
+   "level": "blue",
+   "expect": [
+    "腫瘍",
+    "膿瘍",
+    "脂肪腫"
+   ],
+   "got": "blue",
+   "top3": [
+    "パピローマ（乳頭腫）",
+    "皮膚メラノサイトーマ",
+    "基底細胞腫"
+   ],
+   "tiers": [
+    "",
+    "",
+    ""
+   ],
+   "secs": 0.16,
+   "hit": false,
+   "symptoms": [
+    "skin_masses"
+   ]
+  },
+  {
+   "id": "X26",
+   "sp": "reptile",
+   "text": "トカゲの脱皮がうまくいかず、指に皮が残っています",
+   "level": "blue",
+   "expect": [
+    "脱皮"
+   ],
+   "got": "blue",
+   "top3": [
+    "脱皮不全",
+    "ツツガムシ寄生症",
+    "ビオチン欠乏症"
+   ],
+   "tiers": [
+    "very_common",
+    "",
+    ""
+   ],
+   "secs": 0.14,
+   "hit": true,
+   "symptoms": [
+    "dysecdysis"
+   ]
+  },
+  {
+   "id": "X27",
+   "sp": "reptile",
+   "text": "カメの目が腫れて開きません",
+   "level": "amber",
+   "expect": [
+    "ビタミンA",
+    "眼"
+   ],
+   "got": "red",
+   "top3": [
+    "スペクタクル下膿瘍",
+    "全眼球炎",
+    "ビタミンA欠乏症"
+   ],
+   "tiers": [
+    "",
+    "",
+    ""
+   ],
+   "secs": 0.14,
+   "hit": true,
+   "symptoms": [
+    "eye_swelling"
+   ]
+  },
+  {
+   "id": "X28",
+   "sp": "horse",
+   "text": "後ろ足が腫れて、熱を持っています",
+   "level": "amber",
+   "expect": [
+    "蜂窩織炎",
+    "リンパ管炎",
+    "腫脹"
+   ],
+   "got": "blue",
+   "top3": [
+    "繋留性下肢浮腫(ストッキングアップ)",
+    "中手骨骨膜炎",
+    "外傷管理"
+   ],
+   "tiers": [
+    "common",
+    "uncommon",
+    null
+   ],
+   "secs": 0.13,
+   "hit": false,
+   "symptoms": [
+    "limb_filling"
+   ]
+  },
+  {
+   "id": "X29",
+   "sp": "horse",
+   "text": "咳が続いて、運動するとすぐ疲れます",
+   "level": "amber",
+   "expect": [
+    "喘息",
+    "IAD",
+    "RAO",
+    "気道"
+   ],
+   "got": "amber",
+   "top3": [
+    "馬喘息 (IAD/RAO)",
+    "反復性気道閉塞(喘鳴症)",
+    "咽頭リンパ濾胞過形成"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "uncommon"
+   ],
+   "secs": 0.26,
+   "hit": true,
+   "symptoms": [
+    "resp_cough",
+    "resp_exercise_intolerance"
+   ]
+  },
+  {
+   "id": "X30",
+   "sp": "horse",
+   "text": "急に立っていられなくなり、汗をびっしょりかいています",
+   "level": "red",
+   "expect": [
+    "疝痛",
+    "横紋筋",
+    "中毒"
+   ],
+   "got": "blue",
+   "top3": [],
+   "tiers": [],
+   "secs": 0.15,
+   "hit": false,
+   "symptoms": []
+  }
+ ]
+}

@@ -1,0 +1,2040 @@
+{
+ "before": [
+  {
+   "id": "D01",
+   "sp": "dog",
+   "text": "急にお腹がパンパンに膨れて、吐こうとしても何も出ません",
+   "level": "red",
+   "expect": [
+    "胃拡張",
+    "捻転",
+    "GDV"
+   ],
+   "got": "red",
+   "top3": [
+    "胃拡張捻転症候群",
+    "腸管内部寄生虫症（回虫・条虫・鉤虫・鞭虫）",
+    "膵炎"
+   ],
+   "tiers": [
+    "common",
+    "very_common",
+    "common"
+   ],
+   "secs": 0.26,
+   "hit": true
+  },
+  {
+   "id": "D02",
+   "sp": "dog",
+   "text": "散歩中に急に倒れて、意識がありません",
+   "level": "red",
+   "expect": [
+    "心",
+    "失神",
+    "てんかん",
+    "不整脈"
+   ],
+   "got": "red",
+   "top3": [
+    "てんかん",
+    "僧帽弁閉鎖不全症",
+    "大動脈弁下狭窄症"
+   ],
+   "tiers": [
+    "common",
+    "very_common",
+    "uncommon"
+   ],
+   "secs": 0.26,
+   "hit": true
+  },
+  {
+   "id": "D03",
+   "sp": "dog",
+   "text": "けいれんが5分以上止まりません",
+   "level": "red",
+   "expect": [
+    "てんかん",
+    "発作",
+    "痙攣"
+   ],
+   "got": "red",
+   "top3": [
+    "てんかん",
+    "脊髄空洞症",
+    "子癇（産褥テタニー・低カルシウム血症）"
+   ],
+   "tiers": [
+    "common",
+    "uncommon",
+    "uncommon"
+   ],
+   "secs": 0.25,
+   "hit": true
+  },
+  {
+   "id": "D04",
+   "sp": "dog",
+   "text": "板チョコを1枚食べてしまいました",
+   "level": "red",
+   "expect": [
+    "チョコ"
+   ],
+   "got": "red",
+   "top3": [],
+   "tiers": [],
+   "secs": 0.44,
+   "hit": false
+  },
+  {
+   "id": "D05",
+   "sp": "dog",
+   "text": "暑い日に散歩してから、ぐったりして呼吸が荒いです",
+   "level": "red",
+   "expect": [
+    "熱中症"
+   ],
+   "got": "red",
+   "top3": [
+    "熱中症",
+    "僧帽弁閉鎖不全症",
+    "大動脈弁下狭窄症"
+   ],
+   "tiers": [
+    "common",
+    "very_common",
+    "uncommon"
+   ],
+   "secs": 0.36,
+   "hit": true
+  },
+  {
+   "id": "D06",
+   "sp": "dog",
+   "text": "昨日から3回吐いて、少し元気がないです",
+   "level": "amber",
+   "expect": [
+    "胃腸炎",
+    "膵炎",
+    "異物"
+   ],
+   "got": "blue",
+   "top3": [
+    "急性胃腸炎（食餌性・非特異性）",
+    "肥満細胞腫",
+    "炎症性腸疾患"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "common"
+   ],
+   "secs": 0.26,
+   "hit": true
+  },
+  {
+   "id": "D07",
+   "sp": "dog",
+   "text": "1日2回軟便です。元気も食欲もあります",
+   "level": "blue",
+   "expect": [
+    "胃腸炎",
+    "腸炎",
+    "寄生虫",
+    "食物"
+   ],
+   "got": "blue",
+   "top3": [
+    "急性胃腸炎（食餌性・非特異性）",
+    "腸管内部寄生虫症（回虫・条虫・鉤虫・鞭虫）",
+    "炎症性腸疾患"
+   ],
+   "tiers": [
+    "very_common",
+    "very_common",
+    "common"
+   ],
+   "secs": 0.28,
+   "hit": true
+  },
+  {
+   "id": "D08",
+   "sp": "dog",
+   "text": "後ろ足を引きずっています。食欲はあります",
+   "level": "blue",
+   "expect": [
+    "膝蓋骨",
+    "十字靭帯",
+    "関節",
+    "股関節"
+   ],
+   "got": "blue",
+   "top3": [
+    "膝蓋骨脱臼",
+    "趾間嚢胞・趾間皮膚炎（指間炎）",
+    "肘関節形成不全"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "common"
+   ],
+   "secs": 0.3,
+   "hit": true
+  },
+  {
+   "id": "D09",
+   "sp": "dog",
+   "text": "耳をよく掻いて、頭を振っています",
+   "level": "blue",
+   "expect": [
+    "外耳炎",
+    "耳"
+   ],
+   "got": "blue",
+   "top3": [
+    "外耳炎",
+    "耳血腫（耳介血腫）",
+    "毛包虫症（ニキビダニ症）"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "common"
+   ],
+   "secs": 0.25,
+   "hit": true
+  },
+  {
+   "id": "D10",
+   "sp": "dog",
+   "text": "体を痒がって、毛が抜けてきました",
+   "level": "blue",
+   "expect": [
+    "アトピー",
+    "膿皮",
+    "ノミ",
+    "毛包虫",
+    "皮膚炎",
+    "マラセチア"
+   ],
+   "got": "amber",
+   "top3": [
+    "毛包虫症（ニキビダニ症）",
+    "膿皮症",
+    "精巣腫瘍（セルトリ細胞腫・女性化症候群）"
+   ],
+   "tiers": [
+    "common",
+    "very_common",
+    "common"
+   ],
+   "secs": 0.26,
+   "hit": true
+  },
+  {
+   "id": "D11",
+   "sp": "dog",
+   "text": "水をたくさん飲んで、おしっこが多いです。最近痩せてきました",
+   "level": "blue",
+   "expect": [
+    "糖尿病",
+    "腎",
+    "クッシング"
+   ],
+   "got": "amber",
+   "top3": [
+    "慢性腎臓病",
+    "糖尿病",
+    "家族性腎症"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "rare"
+   ],
+   "secs": 0.28,
+   "hit": true
+  },
+  {
+   "id": "D12",
+   "sp": "dog",
+   "text": "避妊していない子で、陰部から膿が出て、水をよく飲みます",
+   "level": "red",
+   "expect": [
+    "子宮蓄膿"
+   ],
+   "got": "red",
+   "top3": [
+    "子宮蓄膿症",
+    "糖尿病",
+    "慢性腎臓病"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "common"
+   ],
+   "secs": 0.29,
+   "hit": true
+  },
+  {
+   "id": "D13",
+   "sp": "dog",
+   "text": "シニアの小型犬で、夜に咳が多いです",
+   "level": "amber",
+   "expect": [
+    "僧帽弁",
+    "心",
+    "気管虚脱"
+   ],
+   "got": "blue",
+   "top3": [
+    "ケンネルコフ",
+    "気管虚脱",
+    "僧帽弁閉鎖不全症"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "very_common"
+   ],
+   "secs": 0.36,
+   "hit": true
+  },
+  {
+   "id": "D14",
+   "sp": "dog",
+   "text": "ぶどうを食べてしまいました",
+   "level": "red",
+   "expect": [
+    "ぶどう",
+    "ブドウ",
+    "レーズン"
+   ],
+   "got": "red",
+   "top3": [
+    "ブドウ・レーズン中毒"
+   ],
+   "tiers": [
+    "common"
+   ],
+   "secs": 0.25,
+   "hit": true
+  },
+  {
+   "id": "D15",
+   "sp": "dog",
+   "text": "目が赤くて、目やにが多いです",
+   "level": "blue",
+   "expect": [
+    "結膜炎",
+    "角膜",
+    "乾性角結膜炎"
+   ],
+   "got": "blue",
+   "top3": [
+    "結膜炎",
+    "眼瞼外反症",
+    "眼瞼内反症"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "common"
+   ],
+   "secs": 0.26,
+   "hit": true
+  },
+  {
+   "id": "D16",
+   "sp": "dog",
+   "text": "おしりを床にこすりつけています",
+   "level": "blue",
+   "expect": [
+    "肛門嚢",
+    "肛門腺"
+   ],
+   "got": "blue",
+   "top3": [
+    "肛門嚢疾患（肛門腺の詰まり・炎症）"
+   ],
+   "tiers": [
+    "very_common"
+   ],
+   "secs": 0.24,
+   "hit": true
+  },
+  {
+   "id": "D17",
+   "sp": "dog",
+   "text": "子犬です。血便が出て、何度も吐いています",
+   "level": "red",
+   "expect": [
+    "パルボ",
+    "胃腸炎"
+   ],
+   "got": "red",
+   "top3": [
+    "急性胃腸炎（食餌性・非特異性）",
+    "炎症性腸疾患",
+    "犬パルボウイルス感染症"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "common"
+   ],
+   "secs": 0.27,
+   "hit": true
+  },
+  {
+   "id": "D18",
+   "sp": "dog",
+   "text": "口臭がひどくて、歯石がついています",
+   "level": "blue",
+   "expect": [
+    "歯周病",
+    "歯"
+   ],
+   "got": "amber",
+   "top3": [
+    "歯周病",
+    "口腔内腫瘍（メラノーマ・エプリス・扁平上皮癌等）",
+    "歯根膿瘍（眼下膿瘍）"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "common"
+   ],
+   "secs": 0.31,
+   "hit": true
+  },
+  {
+   "id": "C01",
+   "sp": "cat",
+   "text": "オス猫が何度もトイレに行くのに、おしっこが出ません",
+   "level": "red",
+   "expect": [
+    "尿道閉塞",
+    "閉塞"
+   ],
+   "got": "red",
+   "top3": [
+    "尿道閉塞",
+    "猫特発性膀胱炎",
+    "猫ストルバイト尿路結石症"
+   ],
+   "tiers": [
+    "common",
+    "very_common",
+    "common"
+   ],
+   "secs": 0.17,
+   "hit": true
+  },
+  {
+   "id": "C02",
+   "sp": "cat",
+   "text": "急に後ろ足が動かなくなって、大声で鳴いています",
+   "level": "red",
+   "expect": [
+    "血栓",
+    "塞栓"
+   ],
+   "got": "red",
+   "top3": [
+    "大動脈血栓塞栓症",
+    "椎間板疾患",
+    "猫尿道栓子"
+   ],
+   "tiers": [
+    "uncommon",
+    "",
+    "common"
+   ],
+   "secs": 0.17,
+   "hit": true
+  },
+  {
+   "id": "C03",
+   "sp": "cat",
+   "text": "口を開けて呼吸しています",
+   "level": "red",
+   "expect": [
+    "喘息",
+    "心筋症",
+    "胸水",
+    "肺水腫",
+    "心"
+   ],
+   "got": "red",
+   "top3": [
+    "猫喘息",
+    "猫うっ血性心不全",
+    "肥大型心筋症"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "common"
+   ],
+   "secs": 0.16,
+   "hit": true
+  },
+  {
+   "id": "C04",
+   "sp": "cat",
+   "text": "ユリの花粉をなめてしまいました",
+   "level": "red",
+   "expect": [
+    "ユリ",
+    "百合"
+   ],
+   "got": "red",
+   "top3": [],
+   "tiers": [],
+   "secs": 0.17,
+   "hit": false
+  },
+  {
+   "id": "C05",
+   "sp": "cat",
+   "text": "くしゃみと鼻水、目やにがあります。食欲はあります",
+   "level": "blue",
+   "expect": [
+    "上部呼吸器",
+    "ヘルペス",
+    "カリシ",
+    "鼻気管炎"
+   ],
+   "got": "blue",
+   "top3": [
+    "猫上部呼吸器感染症",
+    "猫ヘルペスウイルス感染症",
+    "猫クラミジア感染症"
+   ],
+   "tiers": [
+    "very_common",
+    "very_common",
+    "common"
+   ],
+   "secs": 0.16,
+   "hit": true
+  },
+  {
+   "id": "C06",
+   "sp": "cat",
+   "text": "高齢で、水をよく飲んで痩せてきました。食欲はあります",
+   "level": "blue",
+   "expect": [
+    "甲状腺",
+    "腎",
+    "糖尿病"
+   ],
+   "got": "amber",
+   "top3": [
+    "慢性腎臓病",
+    "糖尿病",
+    "猫多発性骨髄腫"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    ""
+   ],
+   "secs": 0.17,
+   "hit": true
+  },
+  {
+   "id": "C07",
+   "sp": "cat",
+   "text": "2日間ほとんど食べていません",
+   "level": "amber",
+   "expect": [
+    "肝リピドーシス",
+    "脂肪肝",
+    "口内炎",
+    "腎",
+    "膵炎"
+   ],
+   "got": "blue",
+   "top3": [],
+   "tiers": [],
+   "secs": 0.14,
+   "hit": false
+  },
+  {
+   "id": "C08",
+   "sp": "cat",
+   "text": "毛玉をよく吐きます。元気はあります",
+   "level": "blue",
+   "expect": [
+    "毛球",
+    "毛玉",
+    "胃炎",
+    "腸"
+   ],
+   "got": "blue",
+   "top3": [
+    "猫慢性嘔吐（特発性）",
+    "猫腸管コロナウイルス（非FIP）",
+    "異食症"
+   ],
+   "tiers": [
+    "very_common",
+    "uncommon",
+    "common"
+   ],
+   "secs": 0.15,
+   "hit": true
+  },
+  {
+   "id": "C09",
+   "sp": "cat",
+   "text": "メス猫で、血尿が出てトイレに何度も行きます",
+   "level": "amber",
+   "expect": [
+    "膀胱炎",
+    "下部尿路",
+    "結石",
+    "尿路"
+   ],
+   "got": "amber",
+   "top3": [
+    "猫特発性膀胱炎",
+    "猫ストルバイト尿路結石症",
+    "猫尿酸アンモニウム尿石症"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    ""
+   ],
+   "secs": 0.26,
+   "hit": true
+  },
+  {
+   "id": "R01",
+   "sp": "rabbit",
+   "text": "昨日の夜から何も食べず、糞が出ていません",
+   "level": "red",
+   "expect": [
+    "うっ滞",
+    "鼓脹",
+    "閉塞"
+   ],
+   "got": "amber",
+   "top3": [
+    "消化管うっ滞",
+    "毛球症",
+    "盲腸閉塞"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    ""
+   ],
+   "secs": 0.16,
+   "hit": true
+  },
+  {
+   "id": "R02",
+   "sp": "rabbit",
+   "text": "首が傾いて、ぐるぐる回ります",
+   "level": "amber",
+   "expect": [
+    "斜頸",
+    "前庭",
+    "エンセファリトゾーン",
+    "中耳"
+   ],
+   "got": "blue",
+   "top3": [
+    "耳ダニ症",
+    "副鼻腔炎",
+    "エンセファリトゾーン症（ウサギ）"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "very_common"
+   ],
+   "secs": 0.35,
+   "hit": true
+  },
+  {
+   "id": "R03",
+   "sp": "rabbit",
+   "text": "よだれが出て、硬いものを食べなくなりました",
+   "level": "amber",
+   "expect": [
+    "不正咬合",
+    "歯"
+   ],
+   "got": "blue",
+   "top3": [
+    "切歯過長",
+    "歯周病（ウサギ）",
+    "歯の不正咬合"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "very_common"
+   ],
+   "secs": 0.34,
+   "hit": true
+  },
+  {
+   "id": "R04",
+   "sp": "rabbit",
+   "text": "足の裏が赤くはげています",
+   "level": "blue",
+   "expect": [
+    "足底",
+    "ソアホック"
+   ],
+   "got": "blue",
+   "top3": [
+    "潰瘍性足底皮膚炎（グレードI）",
+    "脂腺炎（ウサギ）",
+    "足底皮膚炎（ソアホック）"
+   ],
+   "tiers": [
+    "",
+    "",
+    "common"
+   ],
+   "secs": 0.16,
+   "hit": true
+  },
+  {
+   "id": "F01",
+   "sp": "ferret",
+   "text": "ぼーっとして、口を前足でかいて、よだれが出ています",
+   "level": "red",
+   "expect": [
+    "インスリノーマ",
+    "低血糖"
+   ],
+   "got": "red",
+   "top3": [
+    "低血糖症（インスリノーマ関連）",
+    "歯科疾患・歯周病",
+    "ヘリコバクター胃炎"
+   ],
+   "tiers": [
+    "",
+    "very_common",
+    "common"
+   ],
+   "secs": 0.16,
+   "hit": true
+  },
+  {
+   "id": "F02",
+   "sp": "ferret",
+   "text": "尻尾の毛が抜けて、陰部が腫れています",
+   "level": "blue",
+   "expect": [
+    "副腎"
+   ],
+   "got": "amber",
+   "top3": [
+    "副腎性脱毛",
+    "卵巣遺残症候群",
+    "潜在精巣（フェレット）"
+   ],
+   "tiers": [
+    "common",
+    "",
+    ""
+   ],
+   "secs": 0.22,
+   "hit": true
+  },
+  {
+   "id": "B01",
+   "sp": "bird",
+   "text": "羽を膨らませてじっとして、止まり木から落ちました",
+   "level": "red",
+   "expect": [
+    "感染",
+    "肝",
+    "オウム病",
+    "中毒",
+    "腎"
+   ],
+   "got": "amber",
+   "top3": [
+    "卵管炎",
+    "卵管炎（鳥）",
+    "腸炎"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "common"
+   ],
+   "secs": 0.16,
+   "hit": false
+  },
+  {
+   "id": "B02",
+   "sp": "bird",
+   "text": "お尻から卵が出かかっていて、いきんでいます",
+   "level": "red",
+   "expect": [
+    "卵詰まり",
+    "卵塞",
+    "難産",
+    "卵"
+   ],
+   "got": "red",
+   "top3": [
+    "卵詰まり（難産）",
+    "卵管炎",
+    "卵管炎（鳥）"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "common"
+   ],
+   "secs": 0.13,
+   "hit": true
+  },
+  {
+   "id": "B03",
+   "sp": "bird",
+   "text": "くちばしの周りがかさかさで、白くなっています",
+   "level": "blue",
+   "expect": [
+    "疥癬",
+    "ダニ"
+   ],
+   "got": "blue",
+   "top3": [
+    "嘴不正咬合側方偏位型（シザービーク）",
+    "嘴不正咬合下顎前突型",
+    "嘴の不正咬合（シザービーク）"
+   ],
+   "tiers": [
+    "",
+    "",
+    ""
+   ],
+   "secs": 0.15,
+   "hit": false
+  },
+  {
+   "id": "H01",
+   "sp": "hamster",
+   "text": "お尻が濡れていて、下痢をしています",
+   "level": "red",
+   "expect": [
+    "ウェットテイル",
+    "増殖性回腸炎",
+    "腸炎",
+    "下痢"
+   ],
+   "got": "red",
+   "top3": [
+    "ウェットテイル（増殖性回腸炎）",
+    "増殖性回腸炎（ウェットテイル）",
+    "ウェットテイル（新生児型）"
+   ],
+   "tiers": [
+    "very_common",
+    "very_common",
+    ""
+   ],
+   "secs": 0.66,
+   "hit": true
+  },
+  {
+   "id": "P01",
+   "sp": "reptile",
+   "text": "口の中にチーズのようなものがあります",
+   "level": "amber",
+   "expect": [
+    "口内炎",
+    "マウスロット"
+   ],
+   "got": "amber",
+   "top3": [
+    "感染性口内炎（マウスロット）",
+    "ヘルペスウイルス感染症"
+   ],
+   "tiers": [
+    "common",
+    "common"
+   ],
+   "secs": 0.19,
+   "hit": true
+  },
+  {
+   "id": "P02",
+   "sp": "reptile",
+   "text": "リクガメの甲羅がやわらかいです",
+   "level": "blue",
+   "expect": [
+    "代謝性骨",
+    "骨"
+   ],
+   "got": "amber",
+   "top3": [
+    "代謝性骨疾患（MBD）",
+    "紫外線不足症",
+    "甲羅軟化（カメの代謝性骨疾患）"
+   ],
+   "tiers": [
+    "very_common",
+    "",
+    ""
+   ],
+   "secs": 0.14,
+   "hit": true
+  },
+  {
+   "id": "E01",
+   "sp": "horse",
+   "text": "前掻きして、何度も転がろうとします",
+   "level": "red",
+   "expect": [
+    "疝痛"
+   ],
+   "got": "red",
+   "top3": [
+    "疝痛",
+    "子宮捻転",
+    "腎脾間膜変位"
+   ],
+   "tiers": [
+    "very_common",
+    "rare",
+    "uncommon"
+   ],
+   "secs": 0.18,
+   "hit": true
+  },
+  {
+   "id": "E02",
+   "sp": "horse",
+   "text": "蹄が熱くて、前足をかばって歩きます",
+   "level": "red",
+   "expect": [
+    "蹄葉炎",
+    "蹄膿瘍",
+    "膿瘍"
+   ],
+   "got": "red",
+   "top3": [
+    "蹄膿瘍",
+    "急性蹄葉炎",
+    "蹄関節疾患"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "uncommon"
+   ],
+   "secs": 0.17,
+   "hit": true
+  }
+ ],
+ "after": [
+  {
+   "id": "D01",
+   "sp": "dog",
+   "text": "急にお腹がパンパンに膨れて、吐こうとしても何も出ません",
+   "level": "red",
+   "expect": [
+    "胃拡張",
+    "捻転",
+    "GDV"
+   ],
+   "got": "red",
+   "top3": [
+    "胃拡張捻転症候群",
+    "腸管内部寄生虫症（回虫・条虫・鉤虫・鞭虫）",
+    "膵炎"
+   ],
+   "tiers": [
+    "common",
+    "very_common",
+    "common"
+   ],
+   "secs": 0.26,
+   "hit": true,
+   "symptoms": [
+    "unproductive_retching",
+    "bloating"
+   ]
+  },
+  {
+   "id": "D02",
+   "sp": "dog",
+   "text": "散歩中に急に倒れて、意識がありません",
+   "level": "red",
+   "expect": [
+    "心",
+    "失神",
+    "てんかん",
+    "不整脈"
+   ],
+   "got": "red",
+   "top3": [
+    "てんかん",
+    "僧帽弁閉鎖不全症",
+    "大動脈弁下狭窄症"
+   ],
+   "tiers": [
+    "common",
+    "very_common",
+    "uncommon"
+   ],
+   "secs": 0.26,
+   "hit": true,
+   "symptoms": [
+    "fainting",
+    "seizures"
+   ]
+  },
+  {
+   "id": "D03",
+   "sp": "dog",
+   "text": "けいれんが5分以上止まりません",
+   "level": "red",
+   "expect": [
+    "てんかん",
+    "発作",
+    "痙攣"
+   ],
+   "got": "red",
+   "top3": [
+    "てんかん",
+    "脊髄空洞症",
+    "肝臓病"
+   ],
+   "tiers": [
+    "common",
+    "uncommon",
+    "common"
+   ],
+   "secs": 0.25,
+   "hit": true,
+   "symptoms": [
+    "seizures"
+   ]
+  },
+  {
+   "id": "D04",
+   "sp": "dog",
+   "text": "板チョコを1枚食べてしまいました",
+   "level": "red",
+   "expect": [
+    "チョコ"
+   ],
+   "got": "red",
+   "top3": [],
+   "tiers": [],
+   "secs": 0.44,
+   "hit": false,
+   "symptoms": []
+  },
+  {
+   "id": "D05",
+   "sp": "dog",
+   "text": "暑い日に散歩してから、ぐったりして呼吸が荒いです",
+   "level": "red",
+   "expect": [
+    "熱中症"
+   ],
+   "got": "red",
+   "top3": [
+    "熱中症",
+    "僧帽弁閉鎖不全症",
+    "気管虚脱"
+   ],
+   "tiers": [
+    "common",
+    "very_common",
+    "common"
+   ],
+   "secs": 0.36,
+   "hit": true,
+   "symptoms": [
+    "heat_exposure",
+    "lethargy",
+    "labored_breathing"
+   ]
+  },
+  {
+   "id": "D06",
+   "sp": "dog",
+   "text": "昨日から3回吐いて、少し元気がないです",
+   "level": "amber",
+   "expect": [
+    "胃腸炎",
+    "膵炎",
+    "異物"
+   ],
+   "got": "amber",
+   "top3": [
+    "急性胃腸炎（食餌性・非特異性）",
+    "炎症性腸疾患",
+    "犬パルボウイルス感染症"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "common"
+   ],
+   "secs": 0.26,
+   "hit": true,
+   "symptoms": [
+    "lethargy",
+    "vomiting"
+   ]
+  },
+  {
+   "id": "D07",
+   "sp": "dog",
+   "text": "1日2回軟便です。元気も食欲もあります",
+   "level": "blue",
+   "expect": [
+    "胃腸炎",
+    "腸炎",
+    "寄生虫",
+    "食物"
+   ],
+   "got": "blue",
+   "top3": [
+    "急性胃腸炎（食餌性・非特異性）",
+    "腸管内部寄生虫症（回虫・条虫・鉤虫・鞭虫）",
+    "炎症性腸疾患"
+   ],
+   "tiers": [
+    "very_common",
+    "very_common",
+    "common"
+   ],
+   "secs": 0.28,
+   "hit": true,
+   "symptoms": [
+    "diarrhea"
+   ]
+  },
+  {
+   "id": "D08",
+   "sp": "dog",
+   "text": "後ろ足を引きずっています。食欲はあります",
+   "level": "blue",
+   "expect": [
+    "膝蓋骨",
+    "十字靭帯",
+    "関節",
+    "股関節"
+   ],
+   "got": "blue",
+   "top3": [
+    "膝蓋骨脱臼",
+    "趾間嚢胞・趾間皮膚炎（指間炎）",
+    "肘関節形成不全"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "common"
+   ],
+   "secs": 0.3,
+   "hit": true,
+   "symptoms": [
+    "limping"
+   ]
+  },
+  {
+   "id": "D09",
+   "sp": "dog",
+   "text": "耳をよく掻いて、頭を振っています",
+   "level": "blue",
+   "expect": [
+    "外耳炎",
+    "耳"
+   ],
+   "got": "blue",
+   "top3": [
+    "外耳炎",
+    "耳血腫（耳介血腫）",
+    "毛包虫症（ニキビダニ症）"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "common"
+   ],
+   "secs": 0.25,
+   "hit": true,
+   "symptoms": [
+    "itching",
+    "head_shaking"
+   ]
+  },
+  {
+   "id": "D10",
+   "sp": "dog",
+   "text": "体を痒がって、毛が抜けてきました",
+   "level": "blue",
+   "expect": [
+    "アトピー",
+    "膿皮",
+    "ノミ",
+    "毛包虫",
+    "皮膚炎",
+    "マラセチア"
+   ],
+   "got": "blue",
+   "top3": [
+    "毛包虫症（ニキビダニ症）",
+    "膿皮症",
+    "アトピー性皮膚炎"
+   ],
+   "tiers": [
+    "common",
+    "very_common",
+    "very_common"
+   ],
+   "secs": 0.26,
+   "hit": true,
+   "symptoms": [
+    "hair_loss",
+    "itching"
+   ]
+  },
+  {
+   "id": "D11",
+   "sp": "dog",
+   "text": "水をたくさん飲んで、おしっこが多いです。最近痩せてきました",
+   "level": "blue",
+   "expect": [
+    "糖尿病",
+    "腎",
+    "クッシング"
+   ],
+   "got": "amber",
+   "top3": [
+    "慢性腎臓病",
+    "糖尿病",
+    "クッシング症候群（副腎皮質機能亢進症）"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "common"
+   ],
+   "secs": 0.28,
+   "hit": true,
+   "symptoms": [
+    "frequent_urination",
+    "weight_loss",
+    "excessive_thirst"
+   ]
+  },
+  {
+   "id": "D12",
+   "sp": "dog",
+   "text": "避妊していない子で、陰部から膿が出て、水をよく飲みます",
+   "level": "red",
+   "expect": [
+    "子宮蓄膿"
+   ],
+   "got": "red",
+   "top3": [
+    "子宮蓄膿症",
+    "糖尿病",
+    "慢性腎臓病"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "common"
+   ],
+   "secs": 0.29,
+   "hit": true,
+   "symptoms": [
+    "vulvar_discharge",
+    "excessive_thirst"
+   ]
+  },
+  {
+   "id": "D13",
+   "sp": "dog",
+   "text": "シニアの小型犬で、夜に咳が多いです",
+   "level": "amber",
+   "expect": [
+    "僧帽弁",
+    "心",
+    "気管虚脱"
+   ],
+   "got": "amber",
+   "top3": [
+    "ケンネルコフ",
+    "気管虚脱",
+    "僧帽弁閉鎖不全症"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "very_common"
+   ],
+   "secs": 0.36,
+   "hit": true,
+   "symptoms": [
+    "coughing"
+   ]
+  },
+  {
+   "id": "D14",
+   "sp": "dog",
+   "text": "ぶどうを食べてしまいました",
+   "level": "red",
+   "expect": [
+    "ぶどう",
+    "ブドウ",
+    "レーズン"
+   ],
+   "got": "red",
+   "top3": [
+    "ブドウ・レーズン中毒"
+   ],
+   "tiers": [
+    "common"
+   ],
+   "secs": 0.25,
+   "hit": true,
+   "symptoms": [
+    "grape_ingestion"
+   ]
+  },
+  {
+   "id": "D15",
+   "sp": "dog",
+   "text": "目が赤くて、目やにが多いです",
+   "level": "blue",
+   "expect": [
+    "結膜炎",
+    "角膜",
+    "乾性角結膜炎"
+   ],
+   "got": "blue",
+   "top3": [
+    "結膜炎",
+    "眼瞼外反症",
+    "眼瞼内反症"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "common"
+   ],
+   "secs": 0.26,
+   "hit": true,
+   "symptoms": [
+    "eye_discharge",
+    "redness_in_eyes"
+   ]
+  },
+  {
+   "id": "D16",
+   "sp": "dog",
+   "text": "おしりを床にこすりつけています",
+   "level": "blue",
+   "expect": [
+    "肛門嚢",
+    "肛門腺"
+   ],
+   "got": "blue",
+   "top3": [
+    "肛門嚢疾患（肛門腺の詰まり・炎症）"
+   ],
+   "tiers": [
+    "very_common"
+   ],
+   "secs": 0.24,
+   "hit": true,
+   "symptoms": [
+    "scooting"
+   ]
+  },
+  {
+   "id": "D17",
+   "sp": "dog",
+   "text": "子犬です。血便が出て、何度も吐いています",
+   "level": "red",
+   "expect": [
+    "パルボ",
+    "胃腸炎"
+   ],
+   "got": "red",
+   "top3": [
+    "急性胃腸炎（食餌性・非特異性）",
+    "炎症性腸疾患",
+    "犬パルボウイルス感染症"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "common"
+   ],
+   "secs": 0.27,
+   "hit": true,
+   "symptoms": [
+    "blood_in_stool",
+    "vomiting"
+   ]
+  },
+  {
+   "id": "D18",
+   "sp": "dog",
+   "text": "口臭がひどくて、歯石がついています",
+   "level": "blue",
+   "expect": [
+    "歯周病",
+    "歯"
+   ],
+   "got": "amber",
+   "top3": [
+    "歯周病",
+    "歯根膿瘍（眼下膿瘍）",
+    "口腔内腫瘍（メラノーマ・エプリス・扁平上皮癌等）"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "common"
+   ],
+   "secs": 0.31,
+   "hit": true,
+   "symptoms": [
+    "bad_breath"
+   ]
+  },
+  {
+   "id": "C01",
+   "sp": "cat",
+   "text": "オス猫が何度もトイレに行くのに、おしっこが出ません",
+   "level": "red",
+   "expect": [
+    "尿道閉塞",
+    "閉塞"
+   ],
+   "got": "red",
+   "top3": [
+    "尿道閉塞",
+    "猫特発性膀胱炎",
+    "猫ストルバイト尿路結石症"
+   ],
+   "tiers": [
+    "common",
+    "very_common",
+    "common"
+   ],
+   "secs": 0.17,
+   "hit": true,
+   "symptoms": [
+    "frequent_urination",
+    "decreased_urination"
+   ]
+  },
+  {
+   "id": "C02",
+   "sp": "cat",
+   "text": "急に後ろ足が動かなくなって、大声で鳴いています",
+   "level": "red",
+   "expect": [
+    "血栓",
+    "塞栓"
+   ],
+   "got": "red",
+   "top3": [
+    "大動脈血栓塞栓症",
+    "椎間板疾患",
+    "猫尿道栓子"
+   ],
+   "tiers": [
+    "uncommon",
+    "",
+    "common"
+   ],
+   "secs": 0.17,
+   "hit": true,
+   "symptoms": [
+    "hind_limb_paralysis",
+    "vocalization_changes"
+   ]
+  },
+  {
+   "id": "C03",
+   "sp": "cat",
+   "text": "口を開けて呼吸しています",
+   "level": "red",
+   "expect": [
+    "喘息",
+    "心筋症",
+    "胸水",
+    "肺水腫",
+    "心"
+   ],
+   "got": "red",
+   "top3": [
+    "猫喘息",
+    "猫うっ血性心不全",
+    "肥大型心筋症"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "common"
+   ],
+   "secs": 0.16,
+   "hit": true,
+   "symptoms": [
+    "open_mouth_breathing"
+   ]
+  },
+  {
+   "id": "C04",
+   "sp": "cat",
+   "text": "ユリの花粉をなめてしまいました",
+   "level": "red",
+   "expect": [
+    "ユリ",
+    "百合"
+   ],
+   "got": "red",
+   "top3": [],
+   "tiers": [],
+   "secs": 0.17,
+   "hit": false,
+   "symptoms": []
+  },
+  {
+   "id": "C05",
+   "sp": "cat",
+   "text": "くしゃみと鼻水、目やにがあります。食欲はあります",
+   "level": "blue",
+   "expect": [
+    "上部呼吸器",
+    "ヘルペス",
+    "カリシ",
+    "鼻気管炎"
+   ],
+   "got": "blue",
+   "top3": [
+    "猫上部呼吸器感染症",
+    "猫ヘルペスウイルス感染症",
+    "猫クラミジア感染症"
+   ],
+   "tiers": [
+    "very_common",
+    "very_common",
+    "common"
+   ],
+   "secs": 0.16,
+   "hit": true,
+   "symptoms": [
+    "sneezing",
+    "nasal_discharge",
+    "eye_discharge"
+   ]
+  },
+  {
+   "id": "C06",
+   "sp": "cat",
+   "text": "高齢で、水をよく飲んで痩せてきました。食欲はあります",
+   "level": "blue",
+   "expect": [
+    "甲状腺",
+    "腎",
+    "糖尿病"
+   ],
+   "got": "amber",
+   "top3": [
+    "慢性腎臓病",
+    "糖尿病",
+    "多発性嚢胞腎"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "uncommon"
+   ],
+   "secs": 0.17,
+   "hit": true,
+   "symptoms": [
+    "weight_loss",
+    "excessive_thirst"
+   ]
+  },
+  {
+   "id": "C07",
+   "sp": "cat",
+   "text": "2日間ほとんど食べていません",
+   "level": "amber",
+   "expect": [
+    "肝リピドーシス",
+    "脂肪肝",
+    "口内炎",
+    "腎",
+    "膵炎"
+   ],
+   "got": "amber",
+   "top3": [],
+   "tiers": [],
+   "secs": 0.14,
+   "hit": false,
+   "symptoms": []
+  },
+  {
+   "id": "C08",
+   "sp": "cat",
+   "text": "毛玉をよく吐きます。元気はあります",
+   "level": "blue",
+   "expect": [
+    "毛球",
+    "毛玉",
+    "胃炎",
+    "腸"
+   ],
+   "got": "blue",
+   "top3": [
+    "猫慢性嘔吐（特発性）",
+    "異食症",
+    "猫腸管コロナウイルス（非FIP）"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "uncommon"
+   ],
+   "secs": 0.15,
+   "hit": true,
+   "symptoms": [
+    "vomiting"
+   ]
+  },
+  {
+   "id": "C09",
+   "sp": "cat",
+   "text": "メス猫で、血尿が出てトイレに何度も行きます",
+   "level": "amber",
+   "expect": [
+    "膀胱炎",
+    "下部尿路",
+    "結石",
+    "尿路"
+   ],
+   "got": "amber",
+   "top3": [
+    "猫特発性膀胱炎",
+    "猫ストルバイト尿路結石症",
+    "猫尿酸アンモニウム尿石症"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    ""
+   ],
+   "secs": 0.26,
+   "hit": true,
+   "symptoms": [
+    "bloody_urine",
+    "frequent_urination"
+   ]
+  },
+  {
+   "id": "R01",
+   "sp": "rabbit",
+   "text": "昨日の夜から何も食べず、糞が出ていません",
+   "level": "red",
+   "expect": [
+    "うっ滞",
+    "鼓脹",
+    "閉塞"
+   ],
+   "got": "red",
+   "top3": [
+    "消化管うっ滞",
+    "毛球症",
+    "盲腸閉塞"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    ""
+   ],
+   "secs": 0.16,
+   "hit": true,
+   "symptoms": [
+    "reduced_fecal_output",
+    "appetite_loss"
+   ]
+  },
+  {
+   "id": "R02",
+   "sp": "rabbit",
+   "text": "首が傾いて、ぐるぐる回ります",
+   "level": "amber",
+   "expect": [
+    "斜頸",
+    "前庭",
+    "エンセファリトゾーン",
+    "中耳"
+   ],
+   "got": "amber",
+   "top3": [
+    "耳ダニ症",
+    "副鼻腔炎",
+    "エンセファリトゾーン症（ウサギ）"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "very_common"
+   ],
+   "secs": 0.35,
+   "hit": true,
+   "symptoms": [
+    "head_tilt"
+   ]
+  },
+  {
+   "id": "R03",
+   "sp": "rabbit",
+   "text": "よだれが出て、硬いものを食べなくなりました",
+   "level": "amber",
+   "expect": [
+    "不正咬合",
+    "歯"
+   ],
+   "got": "amber",
+   "top3": [
+    "切歯過長",
+    "歯周病（ウサギ）",
+    "歯の不正咬合"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "very_common"
+   ],
+   "secs": 0.34,
+   "hit": true,
+   "symptoms": [
+    "drooling",
+    "difficulty_eating"
+   ]
+  },
+  {
+   "id": "R04",
+   "sp": "rabbit",
+   "text": "足の裏が赤くはげています",
+   "level": "blue",
+   "expect": [
+    "足底",
+    "ソアホック"
+   ],
+   "got": "blue",
+   "top3": [
+    "潰瘍性足底皮膚炎（グレードI）",
+    "脂腺炎（ウサギ）",
+    "足底皮膚炎（ソアホック）"
+   ],
+   "tiers": [
+    "",
+    "",
+    "common"
+   ],
+   "secs": 0.16,
+   "hit": true,
+   "symptoms": [
+    "pododermatitis_signs",
+    "hair_loss"
+   ]
+  },
+  {
+   "id": "F01",
+   "sp": "ferret",
+   "text": "ぼーっとして、口を前足でかいて、よだれが出ています",
+   "level": "red",
+   "expect": [
+    "インスリノーマ",
+    "低血糖"
+   ],
+   "got": "red",
+   "top3": [
+    "低血糖症（インスリノーマ関連）",
+    "歯科疾患・歯周病",
+    "ヘリコバクター胃炎"
+   ],
+   "tiers": [
+    "",
+    "very_common",
+    "common"
+   ],
+   "secs": 0.16,
+   "hit": true,
+   "symptoms": [
+    "drooling",
+    "staring"
+   ]
+  },
+  {
+   "id": "F02",
+   "sp": "ferret",
+   "text": "尻尾の毛が抜けて、陰部が腫れています",
+   "level": "blue",
+   "expect": [
+    "副腎"
+   ],
+   "got": "amber",
+   "top3": [
+    "副腎性脱毛",
+    "卵巣遺残症候群",
+    "潜在精巣（フェレット）"
+   ],
+   "tiers": [
+    "common",
+    "",
+    ""
+   ],
+   "secs": 0.22,
+   "hit": true,
+   "symptoms": [
+    "hair_loss",
+    "vulvar_swelling"
+   ]
+  },
+  {
+   "id": "B01",
+   "sp": "bird",
+   "text": "羽を膨らませてじっとして、止まり木から落ちました",
+   "level": "red",
+   "expect": [
+    "感染",
+    "肝",
+    "オウム病",
+    "中毒",
+    "腎"
+   ],
+   "got": "red",
+   "top3": [
+    "卵管炎",
+    "卵管炎（鳥）",
+    "腸炎"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "common"
+   ],
+   "secs": 0.16,
+   "hit": false,
+   "symptoms": [
+    "falling_off_perch",
+    "fluffed_feathers"
+   ]
+  },
+  {
+   "id": "B02",
+   "sp": "bird",
+   "text": "お尻から卵が出かかっていて、いきんでいます",
+   "level": "red",
+   "expect": [
+    "卵詰まり",
+    "卵塞",
+    "難産",
+    "卵"
+   ],
+   "got": "red",
+   "top3": [
+    "卵詰まり（難産）",
+    "卵管炎",
+    "卵管炎（鳥）"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "common"
+   ],
+   "secs": 0.13,
+   "hit": true,
+   "symptoms": [
+    "straining",
+    "egg_binding"
+   ]
+  },
+  {
+   "id": "B03",
+   "sp": "bird",
+   "text": "くちばしの周りがかさかさで、白くなっています",
+   "level": "blue",
+   "expect": [
+    "疥癬",
+    "ダニ"
+   ],
+   "got": "blue",
+   "top3": [
+    "嘴不正咬合側方偏位型（シザービーク）",
+    "嘴不正咬合下顎前突型",
+    "嘴の不正咬合（シザービーク）"
+   ],
+   "tiers": [
+    "",
+    "",
+    ""
+   ],
+   "secs": 0.15,
+   "hit": false,
+   "symptoms": [
+    "beak_deformity"
+   ]
+  },
+  {
+   "id": "H01",
+   "sp": "hamster",
+   "text": "お尻が濡れていて、下痢をしています",
+   "level": "red",
+   "expect": [
+    "ウェットテイル",
+    "増殖性回腸炎",
+    "腸炎",
+    "下痢"
+   ],
+   "got": "red",
+   "top3": [
+    "ウェットテイル（増殖性回腸炎）",
+    "増殖性回腸炎（ウェットテイル）",
+    "ウェットテイル（新生児型）"
+   ],
+   "tiers": [
+    "very_common",
+    "very_common",
+    ""
+   ],
+   "secs": 0.66,
+   "hit": true,
+   "symptoms": [
+    "wet_tail",
+    "diarrhea"
+   ]
+  },
+  {
+   "id": "P01",
+   "sp": "reptile",
+   "text": "口の中にチーズのようなものがあります",
+   "level": "amber",
+   "expect": [
+    "口内炎",
+    "マウスロット"
+   ],
+   "got": "amber",
+   "top3": [
+    "感染性口内炎（マウスロット）",
+    "ヘルペスウイルス感染症"
+   ],
+   "tiers": [
+    "common",
+    "common"
+   ],
+   "secs": 0.19,
+   "hit": true,
+   "symptoms": [
+    "stomatitis"
+   ]
+  },
+  {
+   "id": "P02",
+   "sp": "reptile",
+   "text": "リクガメの甲羅がやわらかいです",
+   "level": "blue",
+   "expect": [
+    "代謝性骨",
+    "骨"
+   ],
+   "got": "amber",
+   "top3": [
+    "代謝性骨疾患（MBD）",
+    "紫外線不足症",
+    "甲羅軟化（カメの代謝性骨疾患）"
+   ],
+   "tiers": [
+    "very_common",
+    "",
+    ""
+   ],
+   "secs": 0.14,
+   "hit": true,
+   "symptoms": [
+    "bone_weakness"
+   ]
+  },
+  {
+   "id": "E01",
+   "sp": "horse",
+   "text": "前掻きして、何度も転がろうとします",
+   "level": "red",
+   "expect": [
+    "疝痛"
+   ],
+   "got": "red",
+   "top3": [
+    "疝痛",
+    "腎脾間膜変位",
+    "種馬鼠径ヘルニア"
+   ],
+   "tiers": [
+    "very_common",
+    "uncommon",
+    null
+   ],
+   "secs": 0.18,
+   "hit": true,
+   "symptoms": [
+    "dig_colic_signs"
+   ]
+  },
+  {
+   "id": "E02",
+   "sp": "horse",
+   "text": "蹄が熱くて、前足をかばって歩きます",
+   "level": "red",
+   "expect": [
+    "蹄葉炎",
+    "蹄膿瘍",
+    "膿瘍"
+   ],
+   "got": "red",
+   "top3": [
+    "蹄膿瘍",
+    "急性蹄葉炎",
+    "蹄関節疾患"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "uncommon"
+   ],
+   "secs": 0.17,
+   "hit": true,
+   "symptoms": [
+    "limb_lameness_fore",
+    "hoof_heat"
+   ]
+  }
+ ]
+}

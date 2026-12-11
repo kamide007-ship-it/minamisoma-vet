@@ -1,0 +1,1158 @@
+{
+ "before": [
+  {
+   "id": "Y01",
+   "sp": "dog",
+   "text": "ねぎの入ったすき焼きを食べてしまいました",
+   "level": "red",
+   "expect": [
+    "タマネギ",
+    "ネギ",
+    "中毒"
+   ],
+   "got": "blue",
+   "top3": [],
+   "tiers": [],
+   "secs": 0.93,
+   "hit": false
+  },
+  {
+   "id": "Y02",
+   "sp": "dog",
+   "text": "足を上げたまま、地面につけようとしません",
+   "level": "amber",
+   "expect": [
+    "膝蓋骨",
+    "十字靭帯",
+    "骨折",
+    "関節"
+   ],
+   "got": "blue",
+   "top3": [
+    "膝蓋骨脱臼",
+    "趾間嚢胞・趾間皮膚炎（指間炎）",
+    "肘関節形成不全"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "common"
+   ],
+   "secs": 0.26,
+   "hit": true
+  },
+  {
+   "id": "Y03",
+   "sp": "dog",
+   "text": "便に赤い血が少し混じっていますが、元気です",
+   "level": "blue",
+   "expect": [
+    "大腸炎",
+    "胃腸炎",
+    "寄生虫"
+   ],
+   "got": "blue",
+   "top3": [],
+   "tiers": [],
+   "secs": 0.43,
+   "hit": false
+  },
+  {
+   "id": "Y04",
+   "sp": "dog",
+   "text": "顔をかゆがって、目の周りが赤くなっています",
+   "level": "blue",
+   "expect": [
+    "アトピー",
+    "アレルギー",
+    "皮膚炎",
+    "毛包虫"
+   ],
+   "got": "blue",
+   "top3": [
+    "結膜炎",
+    "アトピー性皮膚炎",
+    "眼瞼外反症"
+   ],
+   "tiers": [
+    "very_common",
+    "very_common",
+    "common"
+   ],
+   "secs": 0.56,
+   "hit": true
+  },
+  {
+   "id": "Y05",
+   "sp": "dog",
+   "text": "突然、目が見えていないようで、物にぶつかります",
+   "level": "amber",
+   "expect": [
+    "網膜",
+    "緑内障",
+    "白内障",
+    "突発性"
+   ],
+   "got": "blue",
+   "top3": [
+    "白内障",
+    "進行性網膜萎縮症",
+    "緑内障"
+   ],
+   "tiers": [
+    "common",
+    "uncommon",
+    "common"
+   ],
+   "secs": 0.52,
+   "hit": true
+  },
+  {
+   "id": "Y06",
+   "sp": "dog",
+   "text": "舌の色が紫っぽくて、息が苦しそうです",
+   "level": "red",
+   "expect": [
+    "心",
+    "気管",
+    "肺"
+   ],
+   "got": "red",
+   "top3": [
+    "気管虚脱",
+    "僧帽弁閉鎖不全症",
+    "短頭種気道症候群"
+   ],
+   "tiers": [
+    "common",
+    "very_common",
+    "common"
+   ],
+   "secs": 0.4,
+   "hit": true
+  },
+  {
+   "id": "Y07",
+   "sp": "cat",
+   "text": "昨日から食べず、隠れて出てきません",
+   "level": "amber",
+   "expect": [
+    "肝",
+    "膵炎",
+    "口内炎",
+    "腎"
+   ],
+   "got": "blue",
+   "top3": [
+    "転嫁性攻撃行動",
+    "猫トイレ回避症",
+    "分離不安"
+   ],
+   "tiers": [
+    "common",
+    "very_common",
+    "common"
+   ],
+   "secs": 0.17,
+   "hit": false
+  },
+  {
+   "id": "Y08",
+   "sp": "cat",
+   "text": "くしゃみをして、鼻水に血が混じります",
+   "level": "amber",
+   "expect": [
+    "鼻炎",
+    "上部呼吸器",
+    "鼻腔",
+    "クリプト"
+   ],
+   "got": "blue",
+   "top3": [
+    "慢性鼻副鼻腔炎",
+    "猫上部呼吸器感染症",
+    "猫鼻梁腫脹（クリプトコッカス肉芽腫）"
+   ],
+   "tiers": [
+    "common",
+    "very_common",
+    ""
+   ],
+   "secs": 0.27,
+   "hit": true
+  },
+  {
+   "id": "Y09",
+   "sp": "cat",
+   "text": "便秘で、3日うんちが出ていません",
+   "level": "amber",
+   "expect": [
+    "便秘",
+    "巨大結腸"
+   ],
+   "got": "amber",
+   "top3": [
+    "便秘・宿便",
+    "巨大結腸症",
+    "猫会陰ヘルニア"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    ""
+   ],
+   "secs": 0.16,
+   "hit": true
+  },
+  {
+   "id": "Y10",
+   "sp": "cat",
+   "text": "首の後ろにかさぶたがあって、かいています",
+   "level": "blue",
+   "expect": [
+    "ノミ",
+    "アレルギー",
+    "粟粒性",
+    "皮膚炎"
+   ],
+   "got": "blue",
+   "top3": [
+    "皮膚糸状菌症",
+    "猫小穿孔ヒゼンダニ症",
+    "毛包虫症（ニキビダニ症）"
+   ],
+   "tiers": [
+    "very_common",
+    "",
+    ""
+   ],
+   "secs": 0.64,
+   "hit": false
+  },
+  {
+   "id": "Y11",
+   "sp": "cat",
+   "text": "けんかの傷が腫れて、熱を持っています",
+   "level": "amber",
+   "expect": [
+    "膿瘍",
+    "咬傷"
+   ],
+   "got": "amber",
+   "top3": [
+    "猫脂肪腫",
+    "猫臍ヘルニア",
+    "猫軟骨肉腫"
+   ],
+   "tiers": [
+    "",
+    "",
+    ""
+   ],
+   "secs": 0.24,
+   "hit": false
+  },
+  {
+   "id": "Y12",
+   "sp": "rabbit",
+   "text": "お腹がふくれて、触ると嫌がります",
+   "level": "red",
+   "expect": [
+    "鼓脹",
+    "うっ滞",
+    "閉塞"
+   ],
+   "got": "red",
+   "top3": [
+    "消化管うっ滞",
+    "胃拡張（鼓脹症）",
+    "腸閉塞"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "common"
+   ],
+   "secs": 0.34,
+   "hit": true
+  },
+  {
+   "id": "Y13",
+   "sp": "rabbit",
+   "text": "目やにが出て、片方の目が腫れています",
+   "level": "amber",
+   "expect": [
+    "涙嚢",
+    "結膜炎",
+    "歯根",
+    "眼"
+   ],
+   "got": "red",
+   "top3": [
+    "球後膿瘍",
+    "結膜炎",
+    "虹彩脱出"
+   ],
+   "tiers": [
+    "common",
+    "very_common",
+    ""
+   ],
+   "secs": 0.33,
+   "hit": true
+  },
+  {
+   "id": "Y14",
+   "sp": "guinea_pig",
+   "text": "モルモットが鼻水を出して、ゼーゼーしています",
+   "level": "red",
+   "expect": [
+    "肺炎",
+    "呼吸器",
+    "ボルデテラ"
+   ],
+   "got": "red",
+   "top3": [
+    "細菌性肺炎",
+    "ボルデテラ肺炎",
+    "真菌性肺炎（アスペルギルス症）"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    ""
+   ],
+   "secs": 0.18,
+   "hit": true
+  },
+  {
+   "id": "Y15",
+   "sp": "hamster",
+   "text": "ハムスターの目が飛び出しています",
+   "level": "amber",
+   "expect": [
+    "眼球突出",
+    "眼"
+   ],
+   "got": "red",
+   "top3": [
+    "後眼窩膿瘍",
+    "眼球突出",
+    "眼球突出（ハムスター）"
+   ],
+   "tiers": [
+    "",
+    "common",
+    ""
+   ],
+   "secs": 0.16,
+   "hit": true
+  },
+  {
+   "id": "Y16",
+   "sp": "ferret",
+   "text": "後ろ足に力が入らず、よだれが出ます",
+   "level": "red",
+   "expect": [
+    "インスリノーマ",
+    "低血糖"
+   ],
+   "got": "red",
+   "top3": [
+    "インスリノーマ",
+    "脊髄圧迫",
+    "インスリノーマ - 進行型"
+   ],
+   "tiers": [
+    "very_common",
+    "",
+    ""
+   ],
+   "secs": 0.16,
+   "hit": true
+  },
+  {
+   "id": "Y17",
+   "sp": "bird",
+   "text": "インコの足に白いかさぶたができています",
+   "level": "blue",
+   "expect": [
+    "疥癬",
+    "ダニ",
+    "趾瘤"
+   ],
+   "got": "amber",
+   "top3": [
+    "疥癬ダニ（鱗状顔面 進行型）",
+    "疥癬ダニ症（顔面鱗皮症）",
+    "重度疥癬ダニ症"
+   ],
+   "tiers": [
+    "",
+    "",
+    ""
+   ],
+   "secs": 0.17,
+   "hit": true
+  },
+  {
+   "id": "Y18",
+   "sp": "bird",
+   "text": "くちばしで同じ所を何度もかいて、羽がボロボロです",
+   "level": "blue",
+   "expect": [
+    "毛引き",
+    "羽毛",
+    "ダニ",
+    "PBFD"
+   ],
+   "got": "blue",
+   "top3": [
+    "毛引き症（羽毛破壊行動）",
+    "ホルモン性毛引き症",
+    "鳥ボルナウイルス（ABV）無症候性キャリア"
+   ],
+   "tiers": [
+    "very_common",
+    "",
+    ""
+   ],
+   "secs": 0.27,
+   "hit": true
+  },
+  {
+   "id": "Y19",
+   "sp": "reptile",
+   "text": "カメの甲羅に穴があいて、くさいにおいがします",
+   "level": "amber",
+   "expect": [
+    "甲羅",
+    "潰瘍",
+    "腐敗"
+   ],
+   "got": "blue",
+   "top3": [],
+   "tiers": [],
+   "secs": 0.32,
+   "hit": false
+  },
+  {
+   "id": "Y20",
+   "sp": "reptile",
+   "text": "ヤモリのしっぽが急に細くなってきました",
+   "level": "amber",
+   "expect": [
+    "クリプト",
+    "寄生虫"
+   ],
+   "got": "amber",
+   "top3": [
+    "クリプトスポリジウム症",
+    "ヤモリクリプトスポリジウム症（トカゲ）"
+   ],
+   "tiers": [
+    "common",
+    "common"
+   ],
+   "secs": 0.13,
+   "hit": true
+  },
+  {
+   "id": "Y21",
+   "sp": "horse",
+   "text": "鼻から緑っぽい鼻水が出て、あごの下が腫れています",
+   "level": "amber",
+   "expect": [
+    "腺疫",
+    "喉嚢"
+   ],
+   "got": "red",
+   "top3": [
+    "喉嚢蓄膿症",
+    "腺疫",
+    "鼻疽"
+   ],
+   "tiers": [
+    "uncommon",
+    "common",
+    null
+   ],
+   "secs": 0.14,
+   "hit": true
+  },
+  {
+   "id": "Y22",
+   "sp": "horse",
+   "text": "食べた物を飲み込めず、鼻から出てきます",
+   "level": "red",
+   "expect": [
+    "食道閉塞",
+    "チョーク"
+   ],
+   "got": "amber",
+   "top3": [
+    "食道憩室",
+    "食道狭窄",
+    "巨大食道症"
+   ],
+   "tiers": [
+    "rare",
+    "uncommon",
+    "uncommon"
+   ],
+   "secs": 0.16,
+   "hit": false
+  },
+  {
+   "id": "Y23",
+   "sp": "horse",
+   "text": "何度も寝転んでは起きて、落ち着きがありません",
+   "level": "red",
+   "expect": [
+    "疝痛"
+   ],
+   "got": "blue",
+   "top3": [],
+   "tiers": [],
+   "secs": 0.13,
+   "hit": false
+  },
+  {
+   "id": "Y24",
+   "sp": "cat",
+   "text": "耳を後ろに倒して、頭を振っています",
+   "level": "blue",
+   "expect": [
+    "外耳炎",
+    "耳ダニ"
+   ],
+   "got": "blue",
+   "top3": [
+    "猫外耳炎",
+    "耳ダニ症",
+    "猫耳垢腺腫"
+   ],
+   "tiers": [
+    "very_common",
+    "very_common",
+    ""
+   ],
+   "secs": 0.13,
+   "hit": true
+  }
+ ],
+ "after": [
+  {
+   "id": "Y01",
+   "sp": "dog",
+   "text": "ねぎの入ったすき焼きを食べてしまいました",
+   "level": "red",
+   "expect": [
+    "タマネギ",
+    "ネギ",
+    "中毒"
+   ],
+   "got": "red",
+   "top3": [],
+   "tiers": [],
+   "secs": 0.93,
+   "hit": false,
+   "symptoms": []
+  },
+  {
+   "id": "Y02",
+   "sp": "dog",
+   "text": "足を上げたまま、地面につけようとしません",
+   "level": "amber",
+   "expect": [
+    "膝蓋骨",
+    "十字靭帯",
+    "骨折",
+    "関節"
+   ],
+   "got": "blue",
+   "top3": [
+    "膝蓋骨脱臼",
+    "趾間嚢胞・趾間皮膚炎（指間炎）",
+    "肘関節形成不全"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "common"
+   ],
+   "secs": 0.26,
+   "hit": true,
+   "symptoms": [
+    "limping"
+   ]
+  },
+  {
+   "id": "Y03",
+   "sp": "dog",
+   "text": "便に赤い血が少し混じっていますが、元気です",
+   "level": "blue",
+   "expect": [
+    "大腸炎",
+    "胃腸炎",
+    "寄生虫"
+   ],
+   "got": "blue",
+   "top3": [],
+   "tiers": [],
+   "secs": 0.43,
+   "hit": false,
+   "symptoms": []
+  },
+  {
+   "id": "Y04",
+   "sp": "dog",
+   "text": "顔をかゆがって、目の周りが赤くなっています",
+   "level": "blue",
+   "expect": [
+    "アトピー",
+    "アレルギー",
+    "皮膚炎",
+    "毛包虫"
+   ],
+   "got": "blue",
+   "top3": [
+    "結膜炎",
+    "アトピー性皮膚炎",
+    "眼瞼外反症"
+   ],
+   "tiers": [
+    "very_common",
+    "very_common",
+    "common"
+   ],
+   "secs": 0.56,
+   "hit": true,
+   "symptoms": [
+    "itching",
+    "redness_in_eyes"
+   ]
+  },
+  {
+   "id": "Y05",
+   "sp": "dog",
+   "text": "突然、目が見えていないようで、物にぶつかります",
+   "level": "amber",
+   "expect": [
+    "網膜",
+    "緑内障",
+    "白内障",
+    "突発性"
+   ],
+   "got": "blue",
+   "top3": [
+    "白内障",
+    "緑内障",
+    "進行性網膜萎縮症"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    "uncommon"
+   ],
+   "secs": 0.52,
+   "hit": true,
+   "symptoms": [
+    "vision_loss"
+   ]
+  },
+  {
+   "id": "Y06",
+   "sp": "dog",
+   "text": "舌の色が紫っぽくて、息が苦しそうです",
+   "level": "red",
+   "expect": [
+    "心",
+    "気管",
+    "肺"
+   ],
+   "got": "red",
+   "top3": [
+    "気管虚脱",
+    "僧帽弁閉鎖不全症",
+    "短頭種気道症候群"
+   ],
+   "tiers": [
+    "common",
+    "very_common",
+    "common"
+   ],
+   "secs": 0.4,
+   "hit": true,
+   "symptoms": [
+    "cyanosis",
+    "labored_breathing"
+   ]
+  },
+  {
+   "id": "Y07",
+   "sp": "cat",
+   "text": "昨日から食べず、隠れて出てきません",
+   "level": "amber",
+   "expect": [
+    "肝",
+    "膵炎",
+    "口内炎",
+    "腎"
+   ],
+   "got": "amber",
+   "top3": [
+    "転嫁性攻撃行動",
+    "猫トイレ回避症",
+    "分離不安"
+   ],
+   "tiers": [
+    "common",
+    "very_common",
+    "common"
+   ],
+   "secs": 0.17,
+   "hit": false,
+   "symptoms": [
+    "hiding"
+   ]
+  },
+  {
+   "id": "Y08",
+   "sp": "cat",
+   "text": "くしゃみをして、鼻水に血が混じります",
+   "level": "amber",
+   "expect": [
+    "鼻炎",
+    "上部呼吸器",
+    "鼻腔",
+    "クリプト"
+   ],
+   "got": "blue",
+   "top3": [
+    "慢性鼻副鼻腔炎",
+    "猫上部呼吸器感染症",
+    "猫鼻梁腫脹（クリプトコッカス肉芽腫）"
+   ],
+   "tiers": [
+    "common",
+    "very_common",
+    ""
+   ],
+   "secs": 0.27,
+   "hit": true,
+   "symptoms": [
+    "sneezing",
+    "nasal_discharge"
+   ]
+  },
+  {
+   "id": "Y09",
+   "sp": "cat",
+   "text": "便秘で、3日うんちが出ていません",
+   "level": "amber",
+   "expect": [
+    "便秘",
+    "巨大結腸"
+   ],
+   "got": "amber",
+   "top3": [
+    "便秘・宿便",
+    "巨大結腸症",
+    "猫会陰ヘルニア"
+   ],
+   "tiers": [
+    "common",
+    "common",
+    ""
+   ],
+   "secs": 0.16,
+   "hit": true,
+   "symptoms": [
+    "constipation"
+   ]
+  },
+  {
+   "id": "Y10",
+   "sp": "cat",
+   "text": "首の後ろにかさぶたがあって、かいています",
+   "level": "blue",
+   "expect": [
+    "ノミ",
+    "アレルギー",
+    "粟粒性",
+    "皮膚炎"
+   ],
+   "got": "blue",
+   "top3": [
+    "皮膚糸状菌症",
+    "猫小穿孔ヒゼンダニ症",
+    "毛包虫症（ニキビダニ症）"
+   ],
+   "tiers": [
+    "very_common",
+    "",
+    ""
+   ],
+   "secs": 0.64,
+   "hit": false,
+   "symptoms": [
+    "skin_lesions",
+    "itching"
+   ]
+  },
+  {
+   "id": "Y11",
+   "sp": "cat",
+   "text": "けんかの傷が腫れて、熱を持っています",
+   "level": "amber",
+   "expect": [
+    "膿瘍",
+    "咬傷"
+   ],
+   "got": "amber",
+   "top3": [
+    "猫脂肪腫",
+    "猫臍ヘルニア",
+    "猫軟骨肉腫"
+   ],
+   "tiers": [
+    "",
+    "",
+    ""
+   ],
+   "secs": 0.24,
+   "hit": false,
+   "symptoms": [
+    "swelling"
+   ]
+  },
+  {
+   "id": "Y12",
+   "sp": "rabbit",
+   "text": "お腹がふくれて、触ると嫌がります",
+   "level": "red",
+   "expect": [
+    "鼓脹",
+    "うっ滞",
+    "閉塞"
+   ],
+   "got": "red",
+   "top3": [
+    "消化管うっ滞",
+    "胃拡張（鼓脹症）",
+    "腸閉塞"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    "common"
+   ],
+   "secs": 0.34,
+   "hit": true,
+   "symptoms": [
+    "abdominal_distension"
+   ]
+  },
+  {
+   "id": "Y13",
+   "sp": "rabbit",
+   "text": "目やにが出て、片方の目が腫れています",
+   "level": "amber",
+   "expect": [
+    "涙嚢",
+    "結膜炎",
+    "歯根",
+    "眼"
+   ],
+   "got": "red",
+   "top3": [
+    "球後膿瘍",
+    "結膜炎",
+    "虹彩脱出"
+   ],
+   "tiers": [
+    "common",
+    "very_common",
+    ""
+   ],
+   "secs": 0.33,
+   "hit": true,
+   "symptoms": [
+    "eye_discharge",
+    "eye_swelling"
+   ]
+  },
+  {
+   "id": "Y14",
+   "sp": "guinea_pig",
+   "text": "モルモットが鼻水を出して、ゼーゼーしています",
+   "level": "red",
+   "expect": [
+    "肺炎",
+    "呼吸器",
+    "ボルデテラ"
+   ],
+   "got": "red",
+   "top3": [
+    "細菌性肺炎",
+    "ボルデテラ肺炎",
+    "真菌性肺炎（アスペルギルス症）"
+   ],
+   "tiers": [
+    "very_common",
+    "common",
+    ""
+   ],
+   "secs": 0.18,
+   "hit": true,
+   "symptoms": [
+    "nasal_discharge",
+    "wheezing"
+   ]
+  },
+  {
+   "id": "Y15",
+   "sp": "hamster",
+   "text": "ハムスターの目が飛び出しています",
+   "level": "amber",
+   "expect": [
+    "眼球突出",
+    "眼"
+   ],
+   "got": "red",
+   "top3": [
+    "後眼窩膿瘍",
+    "眼球突出",
+    "眼球突出（ハムスター）"
+   ],
+   "tiers": [
+    "",
+    "common",
+    ""
+   ],
+   "secs": 0.16,
+   "hit": true,
+   "symptoms": [
+    "eye_swelling"
+   ]
+  },
+  {
+   "id": "Y16",
+   "sp": "ferret",
+   "text": "後ろ足に力が入らず、よだれが出ます",
+   "level": "red",
+   "expect": [
+    "インスリノーマ",
+    "低血糖"
+   ],
+   "got": "red",
+   "top3": [
+    "インスリノーマ",
+    "脊髄圧迫",
+    "インスリノーマ - 進行型"
+   ],
+   "tiers": [
+    "very_common",
+    "",
+    ""
+   ],
+   "secs": 0.16,
+   "hit": true,
+   "symptoms": [
+    "drooling",
+    "hind_limb_weakness"
+   ]
+  },
+  {
+   "id": "Y17",
+   "sp": "bird",
+   "text": "インコの足に白いかさぶたができています",
+   "level": "blue",
+   "expect": [
+    "疥癬",
+    "ダニ",
+    "趾瘤"
+   ],
+   "got": "amber",
+   "top3": [
+    "疥癬ダニ（鱗状顔面 進行型）",
+    "疥癬ダニ症（顔面鱗皮症）",
+    "重度疥癬ダニ症"
+   ],
+   "tiers": [
+    "",
+    "",
+    ""
+   ],
+   "secs": 0.17,
+   "hit": true,
+   "symptoms": [
+    "leg_scales"
+   ]
+  },
+  {
+   "id": "Y18",
+   "sp": "bird",
+   "text": "くちばしで同じ所を何度もかいて、羽がボロボロです",
+   "level": "blue",
+   "expect": [
+    "毛引き",
+    "羽毛",
+    "ダニ",
+    "PBFD"
+   ],
+   "got": "blue",
+   "top3": [
+    "毛引き症（羽毛破壊行動）",
+    "ホルモン性毛引き症",
+    "鳥ボルナウイルス（ABV）無症候性キャリア"
+   ],
+   "tiers": [
+    "very_common",
+    "",
+    ""
+   ],
+   "secs": 0.27,
+   "hit": true,
+   "symptoms": [
+    "feather_loss"
+   ]
+  },
+  {
+   "id": "Y19",
+   "sp": "reptile",
+   "text": "カメの甲羅に穴があいて、くさいにおいがします",
+   "level": "amber",
+   "expect": [
+    "甲羅",
+    "潰瘍",
+    "腐敗"
+   ],
+   "got": "blue",
+   "top3": [],
+   "tiers": [],
+   "secs": 0.32,
+   "hit": false,
+   "symptoms": []
+  },
+  {
+   "id": "Y20",
+   "sp": "reptile",
+   "text": "ヤモリのしっぽが急に細くなってきました",
+   "level": "amber",
+   "expect": [
+    "クリプト",
+    "寄生虫"
+   ],
+   "got": "amber",
+   "top3": [
+    "クリプトスポリジウム症",
+    "ヤモリクリプトスポリジウム症（トカゲ）"
+   ],
+   "tiers": [
+    "common",
+    "common"
+   ],
+   "secs": 0.13,
+   "hit": true,
+   "symptoms": [
+    "tail_thinning"
+   ]
+  },
+  {
+   "id": "Y21",
+   "sp": "horse",
+   "text": "鼻から緑っぽい鼻水が出て、あごの下が腫れています",
+   "level": "amber",
+   "expect": [
+    "腺疫",
+    "喉嚢"
+   ],
+   "got": "red",
+   "top3": [
+    "腺疫",
+    "喉嚢蓄膿症",
+    "鼻疽"
+   ],
+   "tiers": [
+    "common",
+    "uncommon",
+    null
+   ],
+   "secs": 0.14,
+   "hit": true,
+   "symptoms": [
+    "gen_swollen_lymph",
+    "resp_nasal_discharge"
+   ]
+  },
+  {
+   "id": "Y22",
+   "sp": "horse",
+   "text": "食べた物を飲み込めず、鼻から出てきます",
+   "level": "red",
+   "expect": [
+    "食道閉塞",
+    "チョーク"
+   ],
+   "got": "amber",
+   "top3": [
+    "食道狭窄",
+    "食道憩室",
+    "腺疫"
+   ],
+   "tiers": [
+    "uncommon",
+    "rare",
+    "common"
+   ],
+   "secs": 0.16,
+   "hit": false,
+   "symptoms": [
+    "dig_salivation"
+   ]
+  },
+  {
+   "id": "Y23",
+   "sp": "horse",
+   "text": "何度も寝転んでは起きて、落ち着きがありません",
+   "level": "red",
+   "expect": [
+    "疝痛"
+   ],
+   "got": "blue",
+   "top3": [],
+   "tiers": [],
+   "secs": 0.13,
+   "hit": false,
+   "symptoms": []
+  },
+  {
+   "id": "Y24",
+   "sp": "cat",
+   "text": "耳を後ろに倒して、頭を振っています",
+   "level": "blue",
+   "expect": [
+    "外耳炎",
+    "耳ダニ"
+   ],
+   "got": "blue",
+   "top3": [
+    "猫外耳炎",
+    "耳ダニ症",
+    "猫耳垢腺腫"
+   ],
+   "tiers": [
+    "very_common",
+    "very_common",
+    ""
+   ],
+   "secs": 0.13,
+   "hit": true,
+   "symptoms": [
+    "head_shaking"
+   ]
+  }
+ ]
+}

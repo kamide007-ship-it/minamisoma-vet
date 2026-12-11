@@ -50,9 +50,86 @@
     horse: ['前掻きして転がる', '食欲がない', '足を引きずる', '咳をする', '鼻水']
   };
 
+  // ---- triage:start（急ぎ度と「考えられること」の選び方。tests でもこの部分をそのまま動かします）
+  // 「出ない」は、丁寧な言い方（出ません・出ていない・出ず）も同じに扱う
+  var NOT_OUT = '出(?:ない|ません|ていない|ていません|てない|てません|ず|なく)';
+  var NOT_EAT = '食べ(?:ない|ません|ていない|ていません|てない|てません|ず|なく)';
   // すぐにお電話いただきたい言葉（飼い主さんの言い方）
-  var RED_FLAGS = /呼吸が(苦し|荒|おかし|速)|息が(苦し|荒)|口を開けて(呼吸|息)|舌が(紫|青)|けいれん|痙攣|ひきつけ|意識が(ない|無い)|ぐったりして動かない|倒れ|立てない|立ち上がれない|出血が止まらない|大量に出血|血を吐|交通事故|車に(ひかれ|はね)|高い所から落ち|熱中症|吐こうとしても吐けない|吐きたそうで吐けない|お腹がパンパン|おしっこが出ない|尿が出ない|食べてしまった|飲み込んだ|誤食|中毒|殺虫剤|殺鼠剤|保冷剤|チョコ|キシリトール|玉ねぎ|ネギ|ぶどう|レーズン|ユリ|人の薬|難産|お産が進まない|前掻き|転げ回|転がる/;
+  var RED_FLAGS = new RegExp('呼吸が(苦し|荒|おかし|速|早)|息が(苦し|荒)|口を開けて(呼吸|息)|開口呼吸|舌が(紫|青)|けいれん|痙攣|ひきつけ|' +
+    '意識が(ない|無い|ありません|なくな)|ぐったりして動かない|倒れ|立てな|立たなく|立っていられな|起き上がれな|立ち上がれな|出血が止まらな|大量に出血|血を吐|交通事故|車に(ひかれ|はね)|' +
+    '高い所から落ち|熱中症|吐こうとしても(吐けな|何も' + NOT_OUT + ')|吐きたそうで吐けな|お腹がパンパン|(おしっこ|尿)が' + NOT_OUT + '|' +
+    '食べてしま|飲み込ん|誤食|中毒|殺虫剤|殺鼠剤|保冷剤|チョコ|キシリトール|玉ねぎ|ネギ|ぶどう|ブドウ|レーズン|ユリ|百合|人の薬|' +
+    '難産|お産が進ま|前掻き|転げ回|転がる');
+  var TOXIN = /食べてしま|飲み込ん|誤食|中毒|殺虫剤|殺鼠剤|保冷剤|チョコ|キシリトール|玉ねぎ|ネギ|ぶどう|ブドウ|レーズン|ユリ|百合|人の薬|なめてしま|舐めてしま/;
   var SMALL_HERBIVORE = { rabbit: 1, guinea_pig: 1, chinchilla: 1 };
+  var EAT_LOSS = new RegExp(NOT_EAT + '|食欲が(ない|無い|ありません|落ち)');
+  var FECES_STOP = new RegExp('(糞|ふん|うんち|便)が' + NOT_OUT);
+  // 種ごとに「すぐ」の目安が違うもの
+  var RED_BY_SPECIES = {
+    // 草食の小動物：食べず、糞も出ていない＝消化管が止まっている恐れ
+    rabbit: function (t) { return EAT_LOSS.test(t) && FECES_STOP.test(t); },
+    guinea_pig: function (t) { return EAT_LOSS.test(t) && FECES_STOP.test(t); },
+    chinchilla: function (t) { return EAT_LOSS.test(t) && FECES_STOP.test(t); },
+    // 鳥：止まり木から落ちる・床でじっとしている＝弱っている合図
+    bird: function (t) { return /止まり木から落ち|(床|下|底)で(じっと|うずくま)|膨らませて(じっと|動かな)/.test(t) || BREATH_EFFORT.test(t); },
+    cat: function (t) { return /ハアハア|はあはあ/.test(t) || /お腹で(息|呼吸)/.test(t); }
+  };
+  // 呼吸の苦しさ（鳥・小動物・爬虫類では、見えた時点で急ぎ）
+  var BREATH_EFFORT = /(尾|しっぽ|尻尾)[^。]*?上下|(呼吸|息)[^。]*?(荒|速|早|苦し|音|ゼーゼー|ヒューヒュー)|ゼーゼー|ヒューヒュー|ハアハア|口を開けて|お腹で(息|呼吸)/;
+  ['rabbit', 'guinea_pig', 'chinchilla', 'hamster', 'ferret', 'reptile'].forEach(function (k) {
+    var prev = RED_BY_SPECIES[k];
+    RED_BY_SPECIES[k] = function (t) { return (prev ? prev(t) : false) || BREATH_EFFORT.test(t); };
+  });
+  // 今日か明日の受診が目安になる言葉（教科書的な受診の目安）
+  var AMBER_FLAGS = [
+    /(吐|嘔吐|下痢|軟便)[^。]*?(元気がな|元気が無|ぐったり|食べな|食欲がな)|(元気がな|ぐったり)[^。]*?(吐|下痢)/, // 吐く・下痢＋元気や食欲の低下
+    /咳[^。]*?(夜|寝)|(夜|寝)[^。]*?咳/, // 夜や寝ている時の咳
+    /首が傾|斜頸|ぐるぐる回/, // 急な首の傾き
+    /(元気がな|元気が無|ぐったり)[^。]*?(食べ|食欲)|(食べ|食欲)[^。]*?(元気がな|ぐったり)/, // 元気と食欲がどちらも落ちている
+    /痛が|痛そう|キャン|悲鳴|歯ぎしり|背中を丸め/, // 痛みのしぐさ
+    /腫れ[^。]*?(熱|膿|赤)|(熱|膿|赤)[^。]*?腫れ|膿が出/, // 熱や膿を伴う腫れ
+    /目を(しょぼしょぼ|細め|開けられな|開けな)|目が(開かな|開けられな)|しょぼしょぼ/ // 目の痛みのしぐさ
+  ];
+  // 猫の排尿の異常（血尿・何度もトイレ）：オスは尿道が詰まることがあるため、早めに
+  var CAT_URINE = /血尿|おしっこに血|尿に血|(トイレ|おしっこ)[^。]*?何度も|頻尿/;
+  function longNoEat(t) { // 2日以上食べていない
+    return EAT_LOSS.test(t) && /([2-9２-９二三四五六七]|何|数)\s*日|丸一日|1日以上/.test(t);
+  }
+  var TUMOR = /腫瘍|癌|がん|肉腫|リンパ腫|白血病|骨髄腫|細胞腫|メラノーマ/;
+  var MASS_WORD = /しこり|腫れ|腫瘤|できもの|こぶ|イボ|いぼ|ふくらみ|塊|かたまり/;
+  var TIER_RANK = { very_common: 0, common: 0, uncommon: 1, rare: 2 };
+
+  // 飼い主さんに見せる「考えられること」：腫瘍は、しこり等の言葉がある時だけ上に出す。
+  // 一般的な病気を先に、まれな病気は後に（VetDict の順は崩しすぎない）。
+  function pickCands(list, allText) {
+    var arr = (list || []).slice(0, 8).map(function (c, i) { return { c: c, i: i }; });
+    var massOk = MASS_WORD.test(allText);
+    arr.forEach(function (x) {
+      var tier = TIER_RANK.hasOwnProperty(x.c.prevalence_tier) ? TIER_RANK[x.c.prevalence_tier] : 0.5; // 頻度の記録がない病気は中間
+      var tumorPenalty = (!massOk && TUMOR.test(x.c.name_ja || x.c.name_en || '')) ? 6 : 0;
+      x.k = x.i + tier * 1.5 + tumorPenalty;
+    });
+    arr.sort(function (a, b) { return a.k - b.k || a.i - b.i; });
+    return arr.slice(0, 3).map(function (x) { var c = Object.assign({}, x.c); c._apiRank = x.i; return c; });
+  }
+
+  function triage(resp, allText, species) {
+    var shown = pickCands(resp.disease_candidates, allText);
+    var sev = function (c) { return String((c && c.severity) || '').toLowerCase(); };
+    if (RED_FLAGS.test(allText)) return 'red';
+    if (RED_BY_SPECIES[species] && RED_BY_SPECIES[species](allText)) return 'red';
+    // VetDict の上位3つに「緊急」の病気がある時
+    if (shown.some(function (c) { return c._apiRank < 3 && /emergency|critical/.test(sev(c)); })) return 'red';
+    if (species === 'horse' && (resp.extracted_symptoms || []).indexOf('dig_colic_signs') >= 0) return 'red';
+    // 見せる3つに「重い」病気があれば今日か明日（見落としを避ける側に倒す）
+    if (shown.some(function (c) { return /high|severe/.test(sev(c)); })) return 'amber';
+    if (SMALL_HERBIVORE[species] && (EAT_LOSS.test(allText) || /糞が(小さ|少な)/.test(allText))) return 'amber';
+    if (species === 'cat' && (EAT_LOSS.test(allText) || CAT_URINE.test(allText))) return 'amber';
+    if (longNoEat(allText)) return 'amber';
+    if (AMBER_FLAGS.some(function (re) { return re.test(allText); })) return 'amber';
+    return 'blue';
+  }
+  // ---- triage:end
 
   var inline = false; // ページの中に開いたまま置くとき true
   var finePointer = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
@@ -131,15 +208,7 @@
 
   // ---------- 急ぎ度 ----------
   function levelOf(resp, text) {
-    var cands = (resp.disease_candidates || []).slice(0, 3);
-    var sev = cands.map(function (c) { return String(c.severity || '').toLowerCase(); });
-    var allText = st.texts.join(' ') + ' ' + text;
-    if (RED_FLAGS.test(allText)) return 'red';
-    if (sev.indexOf('emergency') >= 0 || sev.indexOf('critical') >= 0) return 'red';
-    if (st.species === 'horse' && (resp.extracted_symptoms || []).indexOf('dig_colic_signs') >= 0) return 'red';
-    if (sev.indexOf('high') >= 0 || sev.indexOf('severe') >= 0) return 'amber';
-    if (SMALL_HERBIVORE[st.species] && /食べない|食欲が(ない|無い)|糞が(出ない|小さい|少ない)/.test(allText)) return 'amber';
-    return 'blue';
+    return triage(resp, st.texts.join(' ') + ' ' + text, st.species);
   }
   function levelBox(level) {
     if (level === 'red') {
@@ -159,12 +228,18 @@
     st.lastLevel = level;
     var details = resp.symptom_details || [];
     st.symptomsJa = details.map(function (d) { return d.name_ja || d.name_en || d.id; }).filter(Boolean);
-    var cands = (resp.disease_candidates || []).slice(0, 3);
+    var allText = st.texts.join(' ') + ' ' + text;
+    var cands = pickCands(resp.disease_candidates, allText);
     var html = '';
     if (!(resp.extracted_symptoms || []).length && !st.prev.length) {
-      html += '<p>うまく読み取れませんでした。「吐く」「下痢」「足を引きずる」のように、短く教えてください。</p>';
-      html += chipsHtml((QUICK[st.species] || []).map(function (q) { return { label: q, val: q }; }), 'quick');
-      if (RED_FLAGS.test(text)) html = levelBox('red') + html;
+      // 読み取れなくても、急ぎの合図があれば先に伝える
+      if (level !== 'blue') html += levelBox(level);
+      if (TOXIN.test(allText)) {
+        html += '<p>中毒のおそれがあります。何を・どれくらい・いつ食べたかを、お電話でお伝えください。吐かせる処置は、自己判断でしないでください。</p>';
+      } else {
+        html += '<p>うまく読み取れませんでした。「吐く」「下痢」「足を引きずる」のように、短く教えてください。</p>';
+        html += chipsHtml((QUICK[st.species] || []).map(function (q) { return { label: q, val: q }; }), 'quick');
+      }
       addBot(html);
       return;
     }
@@ -237,7 +312,7 @@
     var fail = function () {
       clearTimeout(slow); waiting.remove(); st.busy = false;
       var html = '<p>うまくつながりませんでした。少し待ってから、もう一度お試しください。</p>';
-      if (RED_FLAGS.test(text)) html = levelBox('red') + html;
+      if (triage({}, st.texts.join(' ') + ' ' + text, st.species) === 'red') html = levelBox('red') + html;
       else html += '<p>お急ぎの時は、お電話ください。<a class="vdc-tel" href="' + TEL_HREF + '">' + esc(TEL) + '</a></p>';
       html += '<div class="vdc-actions"><button type="button" class="vdc-telbtn" data-act="retry" data-val="' + esc(text) + '">もう一度送る</button></div>';
       addBot(html);
