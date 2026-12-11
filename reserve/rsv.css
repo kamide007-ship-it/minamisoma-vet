@@ -1,9 +1,12 @@
 /* 南相馬アニマルクリニック Web予約（申し込み）の見た目。.rsv の中だけに効きます。 */
 
 /* 予約ページでは右のサイドバーを隠し、横幅いっぱいに使う */
-.jtpl-main:has(#rsv-app) .jtpl-section-aside { display: none !important; }
-.jtpl-main:has(#rsv-app) .jtpl-section-main { float: none !important; width: 100% !important; max-width: 920px !important; margin: 0 auto !important; }
-.j-htmlCode:has(#rsv-app) { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+.jtpl-main:has(#rsv-app:not(.rsv-embed)) .jtpl-section-aside { display: none !important; }
+.jtpl-main:has(#rsv-app:not(.rsv-embed)) .jtpl-section-main { float: none !important; width: 100% !important; max-width: 920px !important; margin: 0 auto !important; }
+.j-htmlCode:has(#rsv-app:not(.rsv-embed)) { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+
+/* トップページに置く時（.rsv-embed）：外側の箱に合わせる */
+.rsv-embed .rsv { max-width: none; padding: 0; }
 
 .rsv {
   --r-ink: var(--mv-ink, #1B2A4A);

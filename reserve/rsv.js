@@ -6,6 +6,9 @@
  *   <link rel="stylesheet" href=".../reserve/rsv.css">
  *   <script src=".../reserve/rsv.js" defer> を読み込む
  *
+ * トップページに置く時は <div id="rsv-app" class="rsv-embed" ...> にします（ページの横幅は変えません）。
+ * 同じページの症状チャットから「mv:chat-handoff」が届いたら、相談の内容をフォームに入れます。
+ *
  * data-api が空か "demo" の時は、試しの空き状況で動きます（送信はしません）。
  * 申し込みは「仮予約」です。病院が確認して、電話かメールで確定します。
  */
@@ -547,13 +550,31 @@
     }
   });
 
-  // ---------- 開始 ----------
-  S.handoff = readHandoff();
-  if (S.handoff) {
-    if (S.handoff.species && SPECIES.indexOf(S.handoff.species) >= 0) S.form.species = S.handoff.species;
-    if (S.form.species === 'その他' && S.handoff.speciesOther) S.form.speciesOther = String(S.handoff.speciesOther).slice(0, 30);
-    S.form.note = String(S.handoff.text).slice(0, 500);
+  // ---------- チャットの内容を引き継ぐ ----------
+  function applyHandoff(h) {
+    S.handoff = h;
+    if (h.species && SPECIES.indexOf(h.species) >= 0) S.form.species = h.species;
+    if (S.form.species === 'その他' && h.speciesOther) S.form.speciesOther = String(h.speciesOther).slice(0, 30);
+    var text = String(h.text).slice(0, 500);
+    // ご自分で書いたメモは消さず、後ろに足す
+    if (S.form.note && !S._prefilled && S.form.note.indexOf(text) < 0) S.form.note = (S.form.note + '\n' + text).slice(0, 500);
+    else S.form.note = text;
     S._prefilled = true;
   }
+
+  // 同じページの症状チャットから（トップページ）
+  window.addEventListener('mv:chat-handoff', function (ev) {
+    var h = ev && ev.detail && ev.detail.text ? ev.detail : readHandoff();
+    if (!h || !h.text) return;
+    if (S.step === 3) syncForm();
+    if (S.done) { S.done = null; S.step = 1; S.menu = null; S.c1 = null; S.c2 = null; S.picking = 1; S.t0 = Date.now(); }
+    applyHandoff(h);
+    render();
+    scrollTop();
+  });
+
+  // ---------- 開始 ----------
+  S.handoff = readHandoff();
+  if (S.handoff) applyHandoff(S.handoff);
   render();
 })();

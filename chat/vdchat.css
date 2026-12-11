@@ -38,7 +38,7 @@
 .vdc-close { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
 .vdc-close:hover { background: rgba(255, 255, 255, .22); }
 
-.vdc-log { flex: 1; overflow-y: auto; padding: 14px; background: #F6F9FC; overscroll-behavior: contain; word-break: keep-all; overflow-wrap: anywhere; }
+.vdc-log { position: relative; flex: 1; overflow-y: auto; padding: 14px; background: #F6F9FC; overscroll-behavior: contain; word-break: keep-all; overflow-wrap: anywhere; }
 .vdc-msg { max-width: 92%; margin: 0 0 10px; padding: 10px 14px; border-radius: 16px; }
 .vdc-msg p { margin: 0 0 .5em !important; }
 .vdc-msg p:last-child { margin-bottom: 0 !important; }
@@ -91,6 +91,18 @@
   .vdc-launch { padding: 0 16px 0 14px; font-size: 15px; }
   .vdc-panel { right: 0; left: 0; bottom: 0; width: 100%; height: min(88vh, 100%); border-radius: 20px 20px 0 0; }
   html.vdc-open .vdc-launch { display: none; }
+}
+/* ページの中に開いたまま置く（トップページ） */
+.vdc-launch { transition: opacity .2s, visibility .2s; }
+.vdc-launch.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.vdc-panel.vdc-panel--inline {
+  position: relative; right: auto; left: auto; bottom: auto; z-index: auto;
+  width: 100%; height: clamp(440px, calc(100vh - 230px), 640px);
+  border-radius: 20px; border: 1px solid var(--c-line); box-shadow: 0 10px 30px rgba(27, 42, 74, .10);
+}
+.vdc-panel--inline .vdc-close { display: none; }
+@media (max-width: 600px) {
+  .vdc-panel.vdc-panel--inline { height: min(560px, 78vh); border-radius: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .vdc-typing span { animation: none; } }
 @media print { .vdc-launch, .vdc-panel { display: none !important; } }

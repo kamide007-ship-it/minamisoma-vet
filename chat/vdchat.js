@@ -5,6 +5,9 @@
  *   <link rel="stylesheet" href=".../chat/vdchat.css">
  *   <script src=".../chat/vdchat.js" data-api="https://vetdict.info" data-reserve="/web予約/" defer> を読み込む
  *
+ * ページに <div id="vdc-inline"></div> があれば、そこにチャットを開いたまま置きます（トップページ）。
+ * 同じページに予約フォーム（#rsv-app）があれば、「この内容でWeb予約へ」はそのフォームに内容を入れます。
+ *
  * 飼い主さんが書いた様子から、VetDict（院長が開発・監修）で症状を読み取り、
  * 「急ぎ度」と「考えられること（参考）」を返します。診断ではありません。
  * data-api="demo" の時は、見本の答えで動きます（通信しません）。
@@ -51,6 +54,8 @@
   var RED_FLAGS = /呼吸が(苦し|荒|おかし|速)|息が(苦し|荒)|口を開けて(呼吸|息)|舌が(紫|青)|けいれん|痙攣|ひきつけ|意識が(ない|無い)|ぐったりして動かない|倒れ|立てない|立ち上がれない|出血が止まらない|大量に出血|血を吐|交通事故|車に(ひかれ|はね)|高い所から落ち|熱中症|吐こうとしても吐けない|吐きたそうで吐けない|お腹がパンパン|おしっこが出ない|尿が出ない|食べてしまった|飲み込んだ|誤食|中毒|殺虫剤|殺鼠剤|保冷剤|チョコ|キシリトール|玉ねぎ|ネギ|ぶどう|レーズン|ユリ|人の薬|難産|お産が進まない|前掻き|転げ回|転がる/;
   var SMALL_HERBIVORE = { rabbit: 1, guinea_pig: 1, chinchilla: 1 };
 
+  var inline = false; // ページの中に開いたまま置くとき true
+  var finePointer = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
   var st = {
     open: false, species: null, prev: [], texts: [], symptomsJa: [], busy: false, warmed: false,
     lastLevel: '', onset: null, age: null
@@ -84,7 +89,9 @@
   function addBot(html, cls) {
     var b = el('<div class="vdc-msg vdc-bot' + (cls ? ' ' + cls : '') + '">' + html + '</div>');
     log.appendChild(b);
-    log.scrollTop = log.scrollHeight;
+    // 長い答えは先頭が見える位置へ（下の注意書きだけが見えないように）
+    if (b.offsetHeight > log.clientHeight - 24) log.scrollTop = b.offsetTop - 8;
+    else log.scrollTop = log.scrollHeight;
     return b;
   }
   function addUser(text) {
@@ -98,7 +105,10 @@
   }
   function setInput(on) {
     input.disabled = !on; sendBtn.disabled = !on;
-    if (on) input.focus();
+    if (!on) return;
+    // ページの中に置いた時は、スマホでキーボードが答えを隠さないよう、自分から入力欄に移らない
+    if (!inline) input.focus();
+    else if (finePointer) { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } }
   }
 
   function greet() {
@@ -260,6 +270,14 @@
     if (st.symptomsJa.length) summary += '（読み取った様子：' + st.symptomsJa.join('・') + '）';
     var data = { species: sp.book || 'その他', speciesOther: sp.book === 'その他' ? sp.ja : '', text: summary.slice(0, 500), level: st.lastLevel, at: Date.now() };
     try { window.sessionStorage.setItem(HANDOFF_KEY, JSON.stringify(data)); } catch (e) { /* 保存できなくても予約ページへ */ }
+    // 同じページに予約フォームがあれば、そのフォームに入れる（トップページ）
+    if (document.getElementById('rsv-app')) {
+      try {
+        window.dispatchEvent(new CustomEvent('mv:chat-handoff', { detail: data }));
+        addBot('<p>予約フォームに、相談の内容を入れました。続けて、診てほしい内容と日時を選んでください。</p>');
+        return;
+      } catch (e) { /* うまくいかない時は予約ページへ */ }
+    }
     window.location.href = RESERVE;
   }
 
@@ -295,9 +313,18 @@
     launch.focus();
   }
 
-  launch.addEventListener('click', function () { if (st.open) closePanel(); else openPanel(); });
+  // ページの中のチャットへ移る（右下のボタンから）
+  function goInline() {
+    try { panel.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { panel.scrollIntoView(); }
+    setTimeout(function () {
+      var target = input.disabled ? panel.querySelector('.vdc-chip') : input;
+      if (target && (finePointer || input.disabled)) { try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); } }
+    }, 450);
+  }
+
+  launch.addEventListener('click', function () { if (inline) goInline(); else if (st.open) closePanel(); else openPanel(); });
   panel.querySelector('.vdc-close').addEventListener('click', closePanel);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.open) closePanel(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.open && !inline) closePanel(); });
 
   panel.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]');
@@ -325,7 +352,30 @@
   });
   input.addEventListener('input', function () { input.style.height = ''; input.style.height = Math.min(input.scrollHeight, 110) + 'px'; });
 
+  function mountInline(host) {
+    inline = true; st.open = true;
+    panel.hidden = false;
+    panel.classList.add('vdc-panel--inline');
+    panel.setAttribute('role', 'region');
+    host.appendChild(panel);
+    greet();
+    log.scrollTop = 0; // あいさつの先頭から読めるように
+    // 右下のボタンは、ページの中のチャットが見えている間は隠す
+    document.body.appendChild(launch);
+    launch.setAttribute('aria-expanded', 'false');
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          launch.classList.toggle('is-hidden', e.isIntersecting);
+          if (e.isIntersecting) warm(); // 見えたら VetDict を起こしておく（初めは時間がかかるため）
+        });
+      }, { threshold: 0.15 }).observe(panel);
+    } else warm();
+  }
+
   function mount() {
+    var host = document.getElementById('vdc-inline');
+    if (host) { mountInline(host); return; }
     if (document.getElementById('rsv-app')) return; // 予約ページでは出さない
     document.body.appendChild(launch);
     document.body.appendChild(panel);
