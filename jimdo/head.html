@@ -248,11 +248,15 @@ html{scroll-behavior:smooth}
 .mv-book{padding:clamp(32px,4.5vw,56px) 0 clamp(8px,2vw,16px);background:linear-gradient(180deg,#fff 0,var(--mv-sky) 100%)}
 .mv-book__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);gap:clamp(20px,3vw,36px);align-items:start}
 .mv-book__rsv{background:#fff;border-radius:var(--mv-r);box-shadow:0 6px 26px rgba(27,42,74,.08);padding:clamp(20px,3vw,34px);min-width:0}
-.mv-book__chat{position:sticky;top:176px;min-width:0}
+.mv-book__chat{position:static;min-width:0}
+/* 相談の欄は、画面に入りきる高さの時だけ追いかけて止まる（下の入力欄が切れないように） */
+@media (min-width:1170px) and (min-height:700px){.mv-book__chat{position:sticky;top:176px}}
+@media (min-width:901px) and (max-width:1169px) and (min-height:540px){.mv-book__chat{position:sticky;top:16px}}
+@media (min-width:1170px){.mv-book__chat .vdc-panel.vdc-panel--inline{height:clamp(400px,calc(100vh - 290px),640px)}}
+@media (min-width:901px) and (max-width:1169px){.mv-book__chat .vdc-panel.vdc-panel--inline{height:clamp(400px,calc(100vh - 130px),640px)}}
 .mv-book__lead{margin:0 0 12px;font-size:15px;line-height:1.8;color:var(--mv-muted)}
 .mv-book__lead b{display:block;font-family:var(--mv-min);font-weight:600;font-size:20px;color:var(--mv-ink);margin-bottom:2px}
-@media (max-width:1169px){.mv-book__chat{top:16px}}
-@media (max-width:900px){.mv-book__grid{grid-template-columns:minmax(0,1fr)}.mv-book__chat{position:static}.mv-book__rsv{padding:18px 16px}}
+@media (max-width:900px){.mv-book__grid{grid-template-columns:minmax(0,1fr)}.mv-book__rsv{padding:18px 16px}}
 
 /* 症状チャットのボタン（右下）と、トップ動画の「音楽をオン」が重ならないように左へずらす */
 @media (min-width:901px){.mv-sound{right:max(calc(var(--g) + 170px),calc(50vw - 600px + var(--g)))}}
