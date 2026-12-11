@@ -230,3 +230,20 @@ html{scroll-behavior:smooth}
 .mv-lead{font-size:17px}
 }
 </style>
+
+<style>
+/* Web予約：トップの案内カードと「大切なお知らせ」のボタン */
+.mv-qc.mv-qc--rsv{background:var(--mv-accent)!important;color:#fff!important;box-shadow:0 10px 28px rgba(42,111,176,.35)}
+.mv-qc.mv-qc--rsv small{color:rgba(255,255,255,.86)!important}
+.mv-qc.mv-qc--rsv i{background:#fff;border-color:#fff}
+.mv-qc.mv-qc--rsv:hover{background:var(--mv-accent-d)!important}
+.mv-notice a.mv-notice__rsv{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;margin:6px 14px 4px 6px;border-radius:999px;background:var(--mv-accent);color:#fff!important;text-decoration:none!important;font-weight:700}
+.mv-notice a.mv-notice__rsv:hover{background:var(--mv-accent-d)}
+@media (max-width:900px){.mv-qc.mv-qc--rsv{grid-column:1/-1;flex-direction:row;justify-content:center;text-align:left}}
+/* 症状チャットのボタン（右下）と、トップ動画の「音楽をオン」が重ならないように左へずらす */
+@media (min-width:901px){.mv-sound{right:max(calc(var(--g) + 170px),calc(50vw - 600px + var(--g)))}}
+</style>
+
+<!-- 症状チャット（VetDict）：全ページの右下に表示 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kamide007-ship-it/minamisoma-vet@eaf41337f20a78f3eb45fa9d710fb6af37392737/chat/vdchat.css" />
+<script src="https://cdn.jsdelivr.net/gh/kamide007-ship-it/minamisoma-vet@eaf41337f20a78f3eb45fa9d710fb6af37392737/chat/vdchat.js" data-api="https://vetdict.info" data-reserve="/web予約/" data-tel="0244-32-1583" defer></script>
