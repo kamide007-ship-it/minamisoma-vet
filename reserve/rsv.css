@@ -1,0 +1,168 @@
+/* 南相馬アニマルクリニック Web予約（申し込み）の見た目。.rsv の中だけに効きます。 */
+
+/* 予約ページでは右のサイドバーを隠し、横幅いっぱいに使う */
+.jtpl-main:has(#rsv-app) .jtpl-section-aside { display: none !important; }
+.jtpl-main:has(#rsv-app) .jtpl-section-main { float: none !important; width: 100% !important; max-width: 920px !important; margin: 0 auto !important; }
+.j-htmlCode:has(#rsv-app) { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+
+.rsv {
+  --r-ink: var(--mv-ink, #1B2A4A);
+  --r-text: var(--mv-text, #33405A);
+  --r-muted: var(--mv-muted, #5D6B82);
+  --r-sky: var(--mv-sky, #EAF3FA);
+  --r-line: var(--mv-line, #E1EAF2);
+  --r-accent: var(--mv-accent, #2A6FB0);
+  --r-accent-d: var(--mv-accent-d, #1D5590);
+  --r-pink: var(--mv-pink, #FCEBEE);
+  --r-red: var(--mv-red, #C8323C);
+  --r-amber: #B26A00;
+  font-family: var(--mv-font, 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', sans-serif);
+  color: var(--r-text);
+  font-size: 17px;
+  line-height: 1.9;
+  letter-spacing: .02em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 8px 0 40px;
+}
+.rsv *, .rsv *::before, .rsv *::after { box-sizing: border-box; }
+.rsv p { margin: 0 0 .6em; }
+
+.rsv-head { margin-bottom: 18px; }
+.rsv-title { font-family: var(--mv-min, 'Shippori Mincho', serif) !important; font-weight: 600 !important; font-size: clamp(26px, 4vw, 36px) !important; color: var(--r-ink) !important; margin: 0 0 10px !important; line-height: 1.4 !important; }
+.rsv-lead { color: var(--r-text); }
+.rsv-urgent { background: var(--r-pink); color: var(--r-red); border-radius: 14px; padding: 12px 16px; font-size: 15.5px; }
+.rsv-urgent a { color: var(--r-red); font-weight: 700; margin-left: 6px; white-space: nowrap; }
+.rsv-demo { background: #FFF6E0; color: #7A5200; border-radius: 12px; padding: 8px 14px; font-size: 14px; }
+
+/* 進み具合 */
+.rsv-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; list-style: none; padding: 0; margin: 0 0 18px; counter-reset: none; }
+.rsv-steps li { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13.5px; color: var(--r-muted); position: relative; padding-top: 2px; }
+.rsv-steps li span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 2px solid var(--r-line); font-weight: 700; color: var(--r-muted); }
+.rsv-steps li.is-now { color: var(--r-ink); font-weight: 700; }
+.rsv-steps li.is-now span { background: var(--r-accent); border-color: var(--r-accent); color: #fff; }
+.rsv-steps li.is-done span { background: var(--r-sky); border-color: var(--r-accent); color: var(--r-accent); }
+
+.rsv-panel { background: #fff; border: 1px solid var(--r-line); border-radius: 18px; padding: clamp(16px, 3.5vw, 28px); }
+.rsv-h3 { font-family: var(--mv-min, 'Shippori Mincho', serif) !important; font-size: clamp(20px, 3vw, 24px) !important; color: var(--r-ink) !important; margin: 0 0 14px !important; line-height: 1.5 !important; font-weight: 600 !important; }
+.rsv-group { font-weight: 700; color: var(--r-ink); margin: 14px 0 8px !important; font-size: 15.5px; }
+
+/* メニュー */
+.rsv-menus { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; }
+.rsv-menu, .rsv-other { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; width: 100%; min-height: 64px; padding: 12px 16px; border-radius: 14px; border: 1.5px solid var(--r-line); background: #fff; color: var(--r-text); font: inherit; cursor: pointer; text-decoration: none; transition: border-color .15s, background .15s; }
+.rsv-menu b, .rsv-other b { color: var(--r-ink); font-size: 16.5px; }
+.rsv-menu small, .rsv-other small { color: var(--r-muted); font-size: 13.5px; line-height: 1.6; }
+.rsv-menu:hover, .rsv-menu:focus-visible { border-color: var(--r-accent); background: var(--r-sky); outline: none; }
+.rsv-menu.is-on { border-color: var(--r-accent); background: var(--r-sky); box-shadow: inset 0 0 0 1px var(--r-accent); }
+.rsv-others { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; margin-top: 16px; }
+.rsv-other { background: var(--r-sky); border-style: dashed; }
+.rsv-other.is-red { background: var(--r-pink); border-color: #F2C4CB; }
+.rsv-other.is-red b { color: var(--r-red); }
+
+.rsv-handoff { background: var(--r-sky); border-radius: 14px; padding: 12px 16px; margin-bottom: 8px; font-size: 15px; }
+.rsv-handoff p { margin: 4px 0 !important; color: var(--r-text); }
+
+/* 日時の表 */
+.rsv-chosen { font-size: 15.5px; }
+.rsv-pick { display: grid; gap: 6px; margin: 6px 0 12px; }
+.rsv-pickline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 12px; border-radius: 12px; background: #F6F9FC; font-size: 15px; }
+.rsv-pickline.is-active { background: var(--r-sky); box-shadow: inset 0 0 0 1.5px var(--r-accent); }
+.rsv-picklabel { font-weight: 700; color: var(--r-accent-d); }
+.rsv-hint { color: var(--r-muted); }
+.rsv-weeknav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0 8px; }
+.rsv-range { font-weight: 700; color: var(--r-ink); }
+.rsv-nav { font: inherit; font-size: 14.5px; padding: 8px 14px; min-height: 44px; border-radius: 999px; border: 1.5px solid var(--r-line); background: #fff; color: var(--r-accent-d); cursor: pointer; }
+.rsv-nav:disabled { color: #B7C2D0; cursor: default; }
+.rsv-tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 14px; border: 1px solid var(--r-line); }
+.rsv-table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 330px; background: #fff; }
+.rsv-table th, .rsv-table td { border-bottom: 1px solid var(--r-line); text-align: center; padding: 0; }
+.rsv-table thead th { background: #F6F9FC; padding: 6px 0 5px; font-weight: 500; vertical-align: top; }
+.rsv-tcorner { width: 52px; font-size: 12.5px; color: var(--r-muted); vertical-align: middle !important; }
+.rsv-d { display: block; font-weight: 700; color: var(--r-ink); font-size: 14.5px; line-height: 1.3; }
+.rsv-w { display: block; font-size: 12.5px; color: var(--r-muted); line-height: 1.3; }
+.is-sun .rsv-d, .is-sun .rsv-w { color: var(--r-red); }
+.is-sat .rsv-d, .is-sat .rsv-w { color: var(--r-accent); }
+.rsv-tb { display: inline-block; margin-top: 3px; font-size: 11px; line-height: 1.6; padding: 0 5px; border-radius: 6px; background: #EEF2F6; color: var(--r-muted); }
+.rsv-tb-診療 { background: #E3F0FA; color: var(--r-accent-d); }
+.rsv-tb-午前, .rsv-tb-午後 { background: #E8F5EC; color: #2E7D4F; }
+.rsv-tb-看護 { background: #FFF2DC; color: var(--r-amber); }
+.rsv-tb-休み { background: var(--r-pink); color: var(--r-red); }
+.rsv-tb-今日 { background: var(--r-ink); color: #fff; }
+.rsv-time { font-size: 13px; font-weight: 700; color: var(--r-ink); background: #FBFCFE; }
+.rsv-noon th { background: #F6F9FC; font-size: 12.5px; color: var(--r-muted); font-weight: 500; padding: 4px 0; }
+.rsv-cell { display: grid; place-items: center; width: 100%; min-height: 44px; font: inherit; font-size: 18px; line-height: 1; border: 0; background: none; color: var(--r-text); }
+button.rsv-cell { cursor: pointer; }
+.rsv-cell.is-ok { color: var(--r-accent); font-weight: 700; }
+.rsv-cell.is-few { color: var(--r-amber); font-weight: 700; }
+.rsv-cell.is-full { color: #9AA6B6; }
+.rsv-cell.is-na { color: #C7D0DB; font-size: 15px; }
+.rsv-cell.is-tel { color: var(--r-red); font-size: 12px; font-weight: 700; text-decoration: none; }
+button.rsv-cell:hover, button.rsv-cell:focus-visible { background: var(--r-sky); outline: none; }
+.rsv-cell.is-sel { background: var(--r-accent) !important; color: #fff !important; font-size: 13px; font-weight: 700; }
+.rsv-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; padding: 0; margin: 10px 0 0; font-size: 13.5px; color: var(--r-muted); }
+.rsv-legend b { margin-right: 4px; color: #9AA6B6; }
+.rsv-legend b.ok { color: var(--r-accent); }
+.rsv-legend b.few { color: var(--r-amber); }
+.rsv-note { font-size: 14.5px; color: var(--r-muted); margin-top: 10px !important; }
+.rsv-wait { color: var(--r-muted); padding: 24px 0; text-align: center; }
+
+/* 入力 */
+.rsv-mini { background: #F6F9FC; border-radius: 14px; padding: 10px 16px; margin-bottom: 14px; font-size: 15px; }
+.rsv-mini p { margin: 0 !important; }
+.rsv-form fieldset { border: 0; padding: 0; margin: 0 0 8px; }
+.rsv-form legend { font-weight: 700; color: var(--r-ink); font-size: 16.5px; padding: 0; margin: 12px 0 6px; }
+.rsv-field { margin: 0 0 14px; }
+.rsv-field label, .rsv-flabel { display: block; font-weight: 700; color: var(--r-ink); font-size: 15.5px; margin-bottom: 6px; }
+.rsv-req, .rsv-opt { font-style: normal; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 6px; margin-left: 8px; vertical-align: 2px; }
+.rsv-req { background: var(--r-red); color: #fff; }
+.rsv-opt { background: #EEF2F6; color: var(--r-muted); }
+.rsv-field input[type="text"], .rsv-field input[type="tel"], .rsv-field input[type="email"], .rsv-field textarea {
+  display: block; width: 100%; font: inherit; font-size: 17px; line-height: 1.6; color: var(--r-ink);
+  padding: 11px 14px; min-height: 48px; border: 1.5px solid #CBD6E2; border-radius: 12px; background: #fff;
+}
+.rsv-field textarea { resize: vertical; }
+.rsv-field input:focus, .rsv-field textarea:focus { outline: none; border-color: var(--r-accent); box-shadow: 0 0 0 3px rgba(42, 111, 176, .15); }
+.rsv-field.has-err input, .rsv-field.has-err textarea { border-color: var(--r-red); }
+.rsv-help { display: block; color: var(--r-muted); font-size: 13.5px; margin-top: 4px; }
+.rsv-err { display: block; color: var(--r-red); font-size: 14px; margin-top: 4px; font-weight: 700; }
+.rsv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rsv-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rsv-chip { font: inherit; font-size: 15.5px; min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid #CBD6E2; background: #fff; color: var(--r-text); cursor: pointer; }
+.rsv-chip.is-on { background: var(--r-accent); border-color: var(--r-accent); color: #fff; font-weight: 700; }
+.rsv-agree label { font-weight: 500; font-size: 15px; display: flex; gap: 10px; align-items: flex-start; }
+.rsv-agree input { width: 22px; height: 22px; margin-top: 4px; flex: none; accent-color: var(--r-accent); }
+.rsv-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+
+/* 確認 */
+.rsv-dl { display: grid; grid-template-columns: 9em 1fr; gap: 0; margin: 0; border-top: 1px solid var(--r-line); }
+.rsv-dl dt, .rsv-dl dd { margin: 0; padding: 10px 6px; border-bottom: 1px solid var(--r-line); }
+.rsv-dl dt { color: var(--r-muted); font-size: 14.5px; }
+.rsv-dl dd { color: var(--r-ink); font-weight: 500; }
+
+/* ボタン */
+.rsv-actions { display: flex; gap: 10px; justify-content: space-between; margin-top: 18px; flex-wrap: wrap; }
+.rsv-btn { font: inherit; font-size: 16.5px; font-weight: 700; min-height: 52px; padding: 12px 22px; border-radius: 999px; border: 0; background: var(--r-accent); color: #fff; cursor: pointer; flex: 1 1 auto; }
+.rsv-btn:hover { background: var(--r-accent-d); }
+.rsv-btn:disabled { background: #B7C2D0; cursor: default; }
+.rsv-btn.is-sub { background: #fff; color: var(--r-accent-d); border: 1.5px solid var(--r-line); flex: 0 0 auto; }
+.rsv-link { font: inherit; font-size: 14.5px; background: none; border: 0; padding: 4px 2px; color: var(--r-accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.rsv-error { background: var(--r-pink); color: var(--r-red); border-radius: 14px; padding: 12px 16px; margin-top: 14px; }
+.rsv-error a { color: var(--r-red); font-weight: 700; }
+
+/* 完了 */
+.rsv-done { text-align: center; }
+.rsv-id { font-size: 18px; }
+.rsv-id b { display: block; font-size: 30px; letter-spacing: .08em; color: var(--r-accent-d); }
+
+@media (max-width: 600px) {
+  .rsv { font-size: 16px; }
+  .rsv-dl { grid-template-columns: 1fr; }
+  .rsv-dl dt { padding-bottom: 0; border-bottom: 0; }
+  .rsv-row { grid-template-columns: 1fr 1fr; }
+  .rsv-tcorner { width: 46px; }
+  .rsv-d { font-size: 13.5px; }
+  .rsv-actions .rsv-btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .rsv * { transition: none !important; } }
