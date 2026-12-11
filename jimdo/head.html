@@ -240,6 +240,9 @@ html{scroll-behavior:smooth}
 .mv-notice a.mv-notice__rsv{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;margin:6px 14px 4px 6px;border-radius:999px;background:var(--mv-accent);color:#fff!important;text-decoration:none!important;font-weight:700}
 .mv-notice a.mv-notice__rsv:hover{background:var(--mv-accent-d)}
 .mv-notice a[href^="tel:"]{white-space:nowrap}
+/* 下の「まずは、お電話でご相談ください。」の見出しを中央にそろえる（Jimdo の見出しの左寄せを上書き） */
+.mv-cta .mv-ttl{text-align:center!important}
+.mv-cta .mv-btn{white-space:nowrap}
 @media (max-width:900px){.mv-qc.mv-qc--rsv{grid-column:1/-1;flex-direction:row;justify-content:center;text-align:left}}
 /* 症状チャットのボタン（右下）と、トップ動画の「音楽をオン」が重ならないように左へずらす */
 @media (min-width:901px){.mv-sound{right:max(calc(var(--g) + 170px),calc(50vw - 600px + var(--g)))}}
