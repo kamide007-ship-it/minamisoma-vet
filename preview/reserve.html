@@ -60,6 +60,7 @@ body{margin:0;background:#fff;font-family:var(--mv-font);color:var(--mv-text)}
 .rsv-steps li.is-done span { background: var(--r-sky); border-color: var(--r-accent); color: var(--r-accent); }
 
 .rsv-panel { background: #fff; border: 1px solid var(--r-line); border-radius: 18px; padding: clamp(16px, 3.5vw, 28px); }
+.rsv-title, .rsv-h3 { text-wrap: balance; }
 .rsv-h3 { font-family: var(--mv-min, 'Shippori Mincho', serif) !important; font-size: clamp(20px, 3vw, 24px) !important; color: var(--r-ink) !important; margin: 0 0 14px !important; line-height: 1.5 !important; font-weight: 600 !important; }
 .rsv-group { font-weight: 700; color: var(--r-ink); margin: 14px 0 8px !important; font-size: 15.5px; }
 
@@ -372,7 +373,7 @@ button.rsv-cell:hover, button.rsv-cell:focus-visible { background: var(--r-sky);
   }
 
   function header() {
-    return '<div class="rsv-head"><h2 class="rsv-title">Web予約の申し込み<\/h2>' +
+    return '<div class="rsv-head"><h2 class="rsv-title">Web予約の<wbr>申し込み<\/h2>' +
       '<p class="rsv-lead">ご希望の日時をお選びください。<br>病院が確認して、お電話かメールで予約を確定します。<\/p>' +
       '<p class="rsv-urgent">急ぎの症状・当日のご予約は、お電話ください。<a href="' + CFG.telHref + '">' + CFG.tel + '<\/a><\/p>' +
       (S.data && S.data.demo ? '<p class="rsv-demo">これは試しの表示です。空き状況は見本で、送信はされません。<\/p>' : '') +
@@ -380,7 +381,7 @@ button.rsv-cell:hover, button.rsv-cell:focus-visible { background: var(--r-sky);
   }
 
   function viewMenu() {
-    var html = '<section class="rsv-panel"><h3 class="rsv-h3">1. 診てほしい内容を選んでください<\/h3>';
+    var html = '<section class="rsv-panel"><h3 class="rsv-h3">1. 診てほしい<wbr>内容を<wbr>選んで<wbr>ください<\/h3>';
     if (S.handoff) {
       html += '<div class="rsv-handoff"><b>症状の相談チャットの内容を引き継ぎます<\/b><p>' + esc(S.handoff.text) + '<\/p>' +
         '<button type="button" class="rsv-link" data-act="drop-handoff">引き継がない<\/button><\/div>';
@@ -403,7 +404,7 @@ button.rsv-cell:hover, button.rsv-cell:focus-visible { background: var(--r-sky);
   }
 
   function viewGrid() {
-    var html = '<section class="rsv-panel"><h3 class="rsv-h3">2. ご希望の日時を選んでください<\/h3>';
+    var html = '<section class="rsv-panel"><h3 class="rsv-h3">2. ご希望の<wbr>日時を<wbr>選んで<wbr>ください<\/h3>';
     html += '<p class="rsv-chosen">内容：<b>' + esc(S.menu.name) + '<\/b> <button type="button" class="rsv-link" data-act="goto" data-step="1">変更<\/button><\/p>';
     if (S.loading) return html + '<p class="rsv-wait" role="status">空き状況を読み込んでいます…<\/p><\/section>';
     if (S.loadError) {
@@ -516,7 +517,7 @@ button.rsv-cell:hover, button.rsv-cell:focus-visible { background: var(--r-sky);
   }
 
   function viewForm() {
-    var html = '<section class="rsv-panel"><h3 class="rsv-h3">3. 飼い主さまと動物の情報<\/h3>';
+    var html = '<section class="rsv-panel"><h3 class="rsv-h3">3. 飼い主さまと<wbr>動物の<wbr>情報<\/h3>';
     html += summaryMini();
     html += '<form class="rsv-form" novalidate data-act="form">';
     html += '<fieldset><legend>飼い主さま<\/legend>';
@@ -563,7 +564,7 @@ button.rsv-cell:hover, button.rsv-cell:focus-visible { background: var(--r-sky);
       ['年齢・体重', [f.age || '－', f.weight || '－'].join(' / ')],
       ['症状・ご相談', f.note || 'なし']
     ];
-    var html = '<section class="rsv-panel"><h3 class="rsv-h3">4. 内容の確認<\/h3><dl class="rsv-dl">';
+    var html = '<section class="rsv-panel"><h3 class="rsv-h3">4. 内容の<wbr>確認<\/h3><dl class="rsv-dl">';
     rows.forEach(function (r) { html += '<dt>' + esc(r[0]) + '<\/dt><dd>' + esc(r[1]).replace(/\n/g, '<br>') + '<\/dd>'; });
     html += '<\/dl><p class="rsv-note">この申し込みは「仮予約」です。病院からの確定のご連絡をお待ちください。<\/p>';
     if (S.sendError) {
@@ -576,7 +577,7 @@ button.rsv-cell:hover, button.rsv-cell:focus-visible { background: var(--r-sky);
 
   function viewDone() {
     var d = S.done;
-    return '<section class="rsv-panel rsv-done" role="status"><h3 class="rsv-h3">申し込みを受け付けました<\/h3>' +
+    return '<section class="rsv-panel rsv-done" role="status"><h3 class="rsv-h3">申し込みを<wbr>受け付けました<\/h3>' +
       '<p class="rsv-id">受付番号 <b>' + esc(d.id) + '<\/b><\/p>' +
       '<p>まだ予約は確定していません。<br>病院から、お電話かメールで確定のご連絡をします。<\/p>' +
       '<p>第1希望：<b>' + longDate(S.c1.d) + ' ' + S.c1.t + '<\/b><\/p>' +

@@ -46,6 +46,7 @@
 .rsv-steps li.is-done span { background: var(--r-sky); border-color: var(--r-accent); color: var(--r-accent); }
 
 .rsv-panel { background: #fff; border: 1px solid var(--r-line); border-radius: 18px; padding: clamp(16px, 3.5vw, 28px); }
+.rsv-title, .rsv-h3 { text-wrap: balance; }
 .rsv-h3 { font-family: var(--mv-min, 'Shippori Mincho', serif) !important; font-size: clamp(20px, 3vw, 24px) !important; color: var(--r-ink) !important; margin: 0 0 14px !important; line-height: 1.5 !important; font-weight: 600 !important; }
 .rsv-group { font-weight: 700; color: var(--r-ink); margin: 14px 0 8px !important; font-size: 15.5px; }
 
