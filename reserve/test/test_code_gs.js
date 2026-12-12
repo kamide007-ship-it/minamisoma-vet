@@ -459,6 +459,28 @@ test('カレンダー：時刻の無い予定・スタッフの休み・何日�
   assert.strictEqual(a.days.find((x) => x.d === d1).t, '診療日');
 });
 
+test('カレンダー：題名の途中の「10:30頃来院」「午後2時ごろ」も数える。預かりの時間・電話番号・何日も続く予定は読まない', () => {
+  const env = freshEnv();
+  env.cal.allDay(d1, '山田様　13歳の子スケーリング10:30頃来院');
+  env.cal.allDay(d1, '佐藤タマ ワクチン 午後２時ごろ');
+  env.cal.allDay(d1, '鈴木ポチ 爪切り 11時半予約');
+  env.cal.allDay(d1, '田中さん 15:00来院 090-0000-1111');
+  const a = get(env);
+  assert.strictEqual(a.used[d1 + ' 10:30'], 1);
+  assert.strictEqual(a.used[d1 + ' 14:00'], 1);
+  assert.strictEqual(a.used[d1 + ' 11:30'], 1);
+  assert.strictEqual(a.used[d1 + ' 15:00'], 1);
+  assert.strictEqual(Object.keys(a.used).length, 4);
+
+  const env2 = freshEnv();
+  env2.cal.allDay(d1, '渡辺モモ ホテル8:30-14:00');                       // 預かりの時間
+  env2.cal.allDay(d1, '高橋様 電話 0244-10-3000 折り返し');                // 電話番号
+  env2.cal.allDay(d1, '小林ハナ 13歳 体重10.30kg');                        // 年齢・体重
+  env2.cal.allDay(addDays(d1, -1), '中村タロ 預かり 10:30頃お迎え', addDays(d1, 3)); // 何日も続く予定
+  env2.cal.allDay(d1, '伊藤様 110:30頃');                                  // 時刻ではない数字
+  assert.deepStrictEqual(get(env2).used, {});
+});
+
 test('カレンダー：時刻つきの予定は、重なる枠を1件ずつ数える', () => {
   const env = freshEnv();
   env.cal.timed(d1, '14:00', '15:00', '打ち合わせ');

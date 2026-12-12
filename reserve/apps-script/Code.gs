@@ -17,6 +17,7 @@
  * Googleカレンダーとの連携（設定の「カレンダー連携」が「はい」の時）
  *   カレンダー → Web予約
  *     ・題名の頭に時刻がある予定（例「10:00🐩…」「10:15…」「15:30〜16:00…」「16時…」）は、その枠を1件うまりと数える
+ *     ・頭に時刻が無くても、1日だけの予定で「…10:30頃来院」「午後2時ごろ」「11時半予約」の形なら、その枠を数える
  *     ・時刻つきの予定（終日でない予定）は、重なる枠を1件ずつ数える
  *     ・題名に「休診」がある予定の日は受け付けない（「午前休診」「午後休診」は半日だけ）
  *     ・それ以外の予定（時刻の無い手術・スタッフの休みなど）は数えない
@@ -558,6 +559,28 @@ function titleTime_(title) {
 }
 
 /**
+ * 題名の途中にある「10:30頃」「10時半ごろ」「11:00来院」の形の時刻を読む。
+ * 頭に時刻が無い、1日だけの終日の予定にだけ使う。
+ * 時刻のすぐ後ろに「頃・ごろ・ころ・来院・予約」がある時だけ読む（「8:30-14:00」のような預かりの時間や、電話番号は読まない）。
+ * すぐ前に「午後」がある 1〜11時は、12時間足す。
+ */
+function titleTimeLoose_(title) {
+  var t = halfDigits_(title);
+  var tail = '\\s*(?:頃|ごろ|ころ|に?来院|の?予約)';
+  var m = t.match(new RegExp('(^|[^\\d:])(午後\\s*)?(\\d{1,2}):(\\d{2})' + tail));
+  var h, mi;
+  if (m) { h = +m[3]; mi = +m[4]; }
+  else {
+    m = t.match(new RegExp('(^|[^\\d:])(午後\\s*)?(\\d{1,2})時(半|(\\d{1,2})分)?' + tail));
+    if (!m) return null;
+    h = +m[3]; mi = m[4] === '半' ? 30 : (m[5] ? +m[5] : 0);
+  }
+  if (m[2] && h < 12) h += 12;
+  if (h > 23 || mi > 59) return null;
+  return { a: h * 60 + mi, b: h * 60 + mi + 1 };
+}
+
+/**
  * カレンダーから、うまっている枠の数（used）と、休診の日（off: 'ALL'｜'AM'｜'PM'）を読む。
  * 題名・電話番号は持ち出さない。読めない時は空を返す（予約は今までどおり動く）。
  */
@@ -600,7 +623,7 @@ function calBusy_(conf, from, to, fresh) {
       }
       var span = null;
       if (allDay) {
-        span = titleTime_(title);
+        span = titleTime_(title) || (d0 === d1 ? titleTimeLoose_(title) : null);
       } else {
         var a = mins_(Utilities.formatDate(ev.getStartTime(), TZ, 'HH:mm'));
         var endDay = dstr_(ev.getEndTime());
