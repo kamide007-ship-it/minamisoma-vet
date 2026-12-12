@@ -506,6 +506,18 @@ test('カレンダー：「休診」の予定の日は受けない。「午後�
   assert.ok(post(env, baseBody(dNurse, { menu: 'nail', c1: { d: dNurse, t: '10:00' } })).ok);
 });
 
+test('カレンダー：「年末年始休業」のように「休業」と書いた予定も、期間の全日を受けない。「冬休み」「スタッフ休み」では止めない', () => {
+  const env = freshEnv();
+  env.cal.allDay(d1, '年末年始休業', dNurse);
+  env.cal.allDay(dAm, '冬休み');
+  env.cal.allDay(dAm, 'スタッフ休み');
+  const a = get(env);
+  assert.strictEqual(a.days.find((x) => x.d === d1).t, '休診日');
+  assert.strictEqual(a.days.find((x) => x.d === dNurse).t, '休診日');
+  assert.strictEqual(a.days.find((x) => x.d === dAm).t, '午前診療');
+  assert.strictEqual(post(env, baseBody(dNurse, { menu: 'nail', c1: { d: dNurse, t: '10:00' } })).code, 'closed');
+});
+
 test('カレンダーで枠がうまっていたら、申し込みは「満員」で返す', () => {
   const env = freshEnv();
   env.cal.allDay(d1, '10:00🐩中村タロ 皮下点滴');
