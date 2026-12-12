@@ -12,7 +12,8 @@
  *   予約   … 申し込み1件につき1行。状態（仮予約/確定/キャンセル）と確定日時はスタッフが入れる
  *   診療日   … 日付と区分（診療日/午前診療/午後診療/看護師対応日/休診日）。スタッフが月に1回入れる
  *   休業予定 … 学会・年末年始などのお休み。開始日〜終了日と区分（休診/午前休み/午後休み/祝日でも診療）
- *   設定     … 通知先メール・1枠の上限・受付する日数・祝日は休診にするか・カレンダー連携 など
+ *   設定     … 通知先メール・1枠の上限・受付する日数・祝日は休診にするか・カレンダー連携・スタッフ用の合言葉 など
+ *   枠の開け閉め … スタッフが手で閉じた枠（空きなし）と、手で空けた枠（空きあり）。管理画面から入る。表で直してもよい
  *
  * Googleカレンダーとの連携（設定の「カレンダー連携」が「はい」の時）
  *   カレンダー → Web予約
@@ -27,6 +28,12 @@
  *     ・表の「状態」を「確定」にすると【Web】に変わり、確定日時へ動く。「キャンセル」にすると予定を消す
  *     ・この反映は、表のメニュー「Web予約 → カレンダー連携を始める」を1回押すと自動になる
  *
+ * スタッフ用の「予約状況の管理」画面（このWebアプリのURLの後ろに ?page=staff を付けて開く）
+ *   ・日付と時間を選び、ボタン1つで「◎ 空きあり」「× 空きなし」を切り替える。午前・午後・1日・複数の日をまとめて閉じることもできる
+ *   ・変更は表「枠の開け閉め」に入り、ホームページの予約表には、次に開いた時から出る（予約表の見た目は変えない）
+ *   ・開くには、設定の「スタッフ用の合言葉」が要る（表を整えると自動で作られる。変えたい時は設定の表で書きかえる）
+ *   ・画面には件数だけを出す。お名前・電話番号は出さない
+ *
  * 予約を受けない日（強い順）
  *   1. 休業予定の表に入っている日（休診・午前休み・午後休み）
  *   2. 祝日（設定の「祝日は休診」が「はい」の時。休業予定に「祝日でも診療」と入れた日は除く）
@@ -38,6 +45,11 @@ var SHEET_REQ = '予約';
 var SHEET_DAYS = '診療日';
 var SHEET_CONF = '設定';
 var SHEET_OFF = '休業予定';
+// ホームページが呼んでいる、このWebアプリのURL（新しいバージョンで公開し直しても変わらない）
+var WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwnEWlXVtSqLtecdDRutP_LA5zSzPr4g6DS9dwVaThITw2tvBuQhBWFQrgO7frs2b3X/exec';
+var SHEET_MARK = '枠の開け閉め';
+var MARK_HEADERS = ['日付', '時刻', '状態', 'メモ', '変更日時'];
+var MARK_STATES = ['空きなし', '空きあり'];
 var OFF_HEADERS = ['開始日', '終了日', '区分', 'お知らせ（Web予約に表示）'];
 var OFF_KINDS = ['休診', '午前休み', '午後休み', '祝日でも診療'];
 
@@ -76,7 +88,8 @@ var DEFAULTS = {
   '電話番号': '0244-32-1583',
   '祝日は休診': 'はい',
   'カレンダー連携': 'はい',
-  'カレンダーID': ''
+  'カレンダーID': '',
+  'スタッフ用の合言葉': ''
 };
 
 var CAL_TAG = 'webRsv';          // Web予約が作った予定の目印（この予定は、カレンダー側では数えない）
@@ -88,6 +101,7 @@ var SPECIES = ['犬', '猫', 'うさぎ', 'フェレット', '小鳥', 'ハム�
 
 function doGet(e) {
   try {
+    if (e && e.parameter && e.parameter.page === 'staff') return staffPage_();
     var action = (e && e.parameter && e.parameter.action) || 'availability';
     if (action === 'availability') return json_(availability_());
     return json_({ ok: false, code: 'unknown', message: '不明な呼び出しです。' });
@@ -101,6 +115,7 @@ function doPost(e) {
     var raw = (e && e.postData && e.postData.contents) || '';
     if (raw.length > 20000) return json_({ ok: false, code: 'invalid', message: '内容が長すぎます。' });
     var body = JSON.parse(raw || '{}');
+    if (body && (body.action === 'staff_get' || body.action === 'staff_set')) return json_(staffApi_(body));
     return json_(submit_(body));
   } catch (err) {
     return json_(fail_(err));
@@ -119,8 +134,9 @@ function availability_() {
   Object.keys(map).sort().forEach(function (d) {
     if (d >= today && d <= last) days.push({ d: d, t: map[d].t, m: map[d].m, n: map[d].n || '' });
   });
+  var used = applyMarks_(mergeUsed_(usedCounts_(today, last), busy.used), readMarks_(today, last), conf.cap);
   return {
-    ok: true, today: today, days: days, used: mergeUsed_(usedCounts_(today, last), busy.used), cap: conf.cap,
+    ok: true, today: today, days: days, used: used, cap: conf.cap,
     cfg: { slots: CFG.slots, typeSlots: CFG.typeSlots, vetTypes: CFG.vetTypes, windowDays: conf.windowDays, cap: conf.cap, menus: CFG.menus }
   };
 }
@@ -348,7 +364,9 @@ function submit_(b) {
     var lastDay = addDays_(today, conf.windowDays + 1);
     var busy = calBusy_(conf, today, lastDay, true);   // 申し込みの時は、カレンダーを読み直す
     var dayMap = readDays_(conf, today, lastDay, busy);
-    var used = mergeUsed_(usedCounts_(today, lastDay), busy.used);
+    var natural = mergeUsed_(usedCounts_(today, lastDay), busy.used);
+    var marks = readMarks_(today, lastDay);
+    var used = applyMarks_(natural, marks, conf.cap);   // スタッフが手で閉じた枠・空けた枠を重ねる
     var st1 = slotState_(b.c1, menu, conf, today, dayMap, used);
     if (st1 === 'full') return { ok: false, code: 'full', message: 'その時間は、たった今うまってしまいました。別の時間をお選びください。' };
     if (st1 !== 'ok') return { ok: false, code: 'closed', message: 'その日時は、いまは受け付けていません。別の日時をお選びください。' };
@@ -384,6 +402,11 @@ function submit_(b) {
     var reqSheet = sheet_(SHEET_REQ);
     reqSheet.appendRow(row.map(cellSafe_));
     rowIdx = reqSheet.getLastRow();
+    // 手で空けた枠（1件ぶん）に申し込みが入り、上限に届いたら、その印は役目を終える
+    var k1 = b.c1.d + ' ' + b.c1.t;
+    if (marks[k1] && marks[k1].s === 'o' && (natural[k1] || 0) + 1 >= conf.cap) {
+      try { var full = readMarksFull_(today); delete full[k1]; writeMarks_(full, today); } catch (e9) { console.error('mark consume failed', e9); }
+    }
     cache.put(rlKey, String(n + 1), 1800);
   } finally {
     lock.releaseLock();
@@ -813,6 +836,570 @@ function enableCalendarSync() {
   ss.toast('カレンダー「' + cal.getName() + '」と連携しました（反映 ' + Math.max(0, n) + ' 件）。', 'Web予約', 8);
 }
 
+// ===================== 枠の開け閉め（スタッフが手で閉じた枠・空けた枠） =====================
+
+/**
+ * 表「枠の開け閉め」を読む。返す値は '日付 時刻' → { s: 'x'（空きなし）｜'o'（空きあり）, memo: メモ }。
+ * 同じ枠が2行ある時は、下の行を使う。日付・時刻・状態が読めない行は使わない。
+ */
+function readMarks_(from, to) {
+  var out = {};
+  var sh = sheet_(SHEET_MARK);
+  if (!sh || sh.getLastRow() < 2) return out;
+  var slots = allSlots_();
+  sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues().forEach(function (r) {
+    var d = dstr_(r[0]), t = tstr_(r[1]);
+    var st = String(r[2] || '').trim();
+    var s = st === '空きなし' ? 'x' : (st === '空きあり' ? 'o' : '');
+    if (!d || !s || slots.indexOf(t) < 0) return;
+    if ((from && d < from) || (to && d > to)) return;
+    out[d + ' ' + t] = { s: s, memo: String(r[3] || '').trim().slice(0, 30) };
+  });
+  return out;
+}
+
+/**
+ * 数えた件数に、手の印を重ねる。
+ *   空きなし … 上限まで うまっている ことにする（ホームページでは ×）
+ *   空きあり … 上限に届いていても、1件ぶん空いていることにする
+ */
+function applyMarks_(used, marks, cap) {
+  var out = {};
+  Object.keys(used).forEach(function (k) { out[k] = used[k]; });
+  Object.keys(marks).forEach(function (k) {
+    var n = out[k] || 0;
+    if (marks[k].s === 'x') out[k] = Math.max(n, cap);
+    else if (n >= cap) out[k] = cap - 1;
+  });
+  return out;
+}
+
+/** 手の印を表に書き直す（今日より前の日の印は、ここで消える） */
+function writeMarks_(marks, today) {
+  var sh = sheet_(SHEET_MARK);
+  if (!sh) { setup(); sh = sheet_(SHEET_MARK); }
+  var now = Utilities.formatDate(new Date(), TZ, 'yyyy/MM/dd HH:mm');
+  var rows = Object.keys(marks).sort().filter(function (k) { return k.slice(0, 10) >= today; }).map(function (k) {
+    var m = marks[k];
+    return [k.slice(0, 10), k.slice(11), m.s === 'x' ? '空きなし' : '空きあり', cellSafe_(m.memo || ''), m.at || now];
+  });
+  var old = Math.max(0, sh.getLastRow() - 1);
+  while (rows.length < old) rows.push(['', '', '', '', '']);
+  if (rows.length) sh.getRange(2, 1, rows.length, MARK_HEADERS.length).setValues(rows);
+}
+
+/** 表にある「変更日時」を残したまま読む（書き直す時に、触っていない行の日時を変えないため） */
+function readMarksFull_(today) {
+  var marks = readMarks_(today, '');
+  var sh = sheet_(SHEET_MARK);
+  if (!sh || sh.getLastRow() < 2) return marks;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues().forEach(function (r) {
+    var k = dstr_(r[0]) + ' ' + tstr_(r[1]);
+    if (!marks[k]) return;
+    var isDate = Object.prototype.toString.call(r[4]) === '[object Date]';
+    marks[k].at = isDate ? Utilities.formatDate(r[4], TZ, 'yyyy/MM/dd HH:mm') : String(r[4] || '');
+  });
+  return marks;
+}
+
+// ===================== スタッフ用の管理画面 =====================
+
+/** 合言葉が空なら、8文字の合言葉を作って設定の表に入れる（まぎらわしい 0・O・1・I は使わない） */
+function ensureStaffKey_(confSheet) {
+  var last = confSheet.getLastRow();
+  if (last < 1) return;
+  var vals = confSheet.getRange(1, 1, last, 2).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    if (String(vals[i][0]).trim() !== 'スタッフ用の合言葉') continue;
+    if (String(vals[i][1] == null ? '' : vals[i][1]).trim()) return;
+    var abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var hex = (Utilities.getUuid() + Utilities.getUuid()).replace(/[^0-9a-f]/gi, '');
+    var key = '';
+    for (var j = 0; j < 8; j++) key += abc.charAt(parseInt(hex.substr(j * 2, 2), 16) % 32);
+    confSheet.getRange(i + 1, 2, 1, 1).setValues([[key]]);
+    return;
+  }
+}
+
+/** 合言葉の確かめ。まちがいが10分に20回を超えたら、10分のあいだ開けない */
+function staffAuth_(conf, key) {
+  var cache = CacheService.getScriptCache();
+  var fails = Number(cache.get('staff_fail') || 0);
+  if (fails >= 20) return 'locked';
+  var want = String(conf.staffKey || '');
+  if (want.length < 6) return 'unset';
+  var got = String(key == null ? '' : key).trim();
+  if (got && got.toUpperCase() === want.toUpperCase()) return 'ok';
+  cache.put('staff_fail', String(fails + 1), 600);
+  return 'bad';
+}
+
+/** 管理画面からの呼び出しの入口（合言葉を確かめてから動く） */
+function staffApi_(b) {
+  b = b || {};
+  var conf = readConf_();
+  var auth = staffAuth_(conf, b.key);
+  if (auth === 'locked') return { ok: false, code: 'locked', message: '合言葉のまちがいが続いたため、10分ほど開けません。' };
+  if (auth === 'unset') return { ok: false, code: 'unset', message: '合言葉がまだ決まっていません。予約の表のメニュー「Web予約 → 表を整える」を押すと、設定の表に入ります。' };
+  if (auth !== 'ok') return { ok: false, code: 'auth', message: '合言葉がちがいます。' };
+  var note = '';
+  if (b.action === 'staff_set') note = staffSet_(conf, b);
+  var view = staffView_(conf);
+  if (note) view.note = note;
+  return view;
+}
+
+/** 管理画面（HTML）から直接呼ぶ入口。受け取るのは JSON の文字 */
+function staffCall(raw) {
+  try {
+    raw = String(raw == null ? '' : raw);
+    if (raw.length > 20000) return { ok: false, code: 'invalid', message: '内容が長すぎます。' };
+    return staffApi_(JSON.parse(raw || '{}'));
+  } catch (err) {
+    var errorId = 'E' + Utilities.getUuid().slice(0, 8);
+    console.error(errorId, err && err.stack ? err.stack : err);
+    return { ok: false, code: 'error', errorId: errorId, message: 'うまく動きませんでした。少し待って、もう一度お試しください。（' + errorId + '）' };
+  }
+}
+
+/** 管理画面に出す中身。枠ごとの件数と印だけを返す（お名前・電話番号・予定の題名は返さない） */
+function staffView_(conf) {
+  var today = today_();
+  var first = addDays_(today, 1), last = addDays_(today, conf.windowDays);
+  var busy = calBusy_(conf, today, addDays_(last, 1), true);
+  var dayMap = readDays_(conf, today, addDays_(last, 1), busy);
+  var web = usedCounts_(first, last);
+  var marks = readMarks_(first, last);
+  var wd = ['日', '月', '火', '水', '木', '金', '土'];
+  var days = [];
+  for (var d = first; d <= last; d = addDays_(d, 1)) {
+    var info = dayMap[d] || { t: '', m: '', n: '' };
+    var open = CFG.typeSlots[info.t] || [];
+    var cells = {};
+    ['AM', 'PM'].forEach(function (half) {
+      CFG.slots[half].forEach(function (t) {
+        var k = d + ' ' + t;
+        var w = web[k] || 0, c = busy.used[k] || 0, m = marks[k];
+        var p;
+        if (open.indexOf(half) < 0) p = 'off';
+        else {
+          var eff = w + c;
+          if (m && m.s === 'x') eff = Math.max(eff, conf.cap);
+          else if (m && m.s === 'o' && eff >= conf.cap) eff = conf.cap - 1;
+          var rem = conf.cap - eff;
+          p = rem <= 0 ? 'x' : (conf.cap >= 2 && rem === 1 ? 'few' : 'o');
+        }
+        cells[t] = { p: p, m: m ? m.s : '', memo: m ? m.memo : '', web: w, cal: c };
+      });
+    });
+    days.push({ d: d, w: wd[new Date(d + 'T00:00:00Z').getUTCDay()], t: info.t, n: info.n || '', c: cells });
+  }
+  return { ok: true, today: today, cap: conf.cap, slots: CFG.slots, days: days, name: conf.clinicName,
+    at: Utilities.formatDate(new Date(), TZ, 'HH:mm') };
+}
+
+/**
+ * 管理画面からの変更。changes は [{ d: 日付, t: 時刻, to: 'x'｜'o'｜'auto' }, …]（300件まで）。
+ *   x    … 空きなしにする（予約が減っても、開け直すまで × のまま）
+ *   o    … 空きありにする（予約が上限に届いている枠は、1件ぶんだけ空ける）
+ *   auto … 手の印を消して、件数どおりに戻す
+ * 休診の日・半日など、もともと受け付けていない枠は変えない。
+ */
+function staffSet_(conf, b) {
+  var list = Object.prototype.toString.call(b.changes) === '[object Array]' ? b.changes.slice(0, 300) : [];
+  var memo = String(b.memo == null ? '' : b.memo).replace(/[\r\n\t]/g, ' ').trim().slice(0, 30);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  var done = 0, skipped = 0;
+  try {
+    var today = today_();
+    var first = addDays_(today, 1), last = addDays_(today, conf.windowDays);
+    var busy = calBusy_(conf, today, addDays_(last, 1), true);
+    var dayMap = readDays_(conf, today, addDays_(last, 1), busy);
+    var natural = mergeUsed_(usedCounts_(first, last), busy.used);
+    var marks = readMarksFull_(today);
+    var slots = allSlots_();
+    list.forEach(function (ch) {
+      var d = String((ch && ch.d) || ''), t = String((ch && ch.t) || ''), to = String((ch && ch.to) || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || slots.indexOf(t) < 0 || ['x', 'o', 'auto'].indexOf(to) < 0) return;
+      if (d < first || d > last) { skipped++; return; }
+      var half = CFG.slots.AM.indexOf(t) >= 0 ? 'AM' : 'PM';
+      var type = dayMap[d] ? dayMap[d].t : '';
+      if ((CFG.typeSlots[type] || []).indexOf(half) < 0) { skipped++; return; }
+      var k = d + ' ' + t;
+      if (to === 'x') marks[k] = { s: 'x', memo: memo };
+      else if (to === 'o' && (natural[k] || 0) >= conf.cap) marks[k] = { s: 'o', memo: memo };
+      else delete marks[k];
+      done++;
+    });
+    if (done) writeMarks_(marks, today);
+  } finally {
+    lock.releaseLock();
+  }
+  if (!list.length) return '';
+  return done + ' 枠を変えました。' + (skipped ? '（休診などで受け付けていない ' + skipped + ' 枠は、そのままです）' : '');
+}
+
+/** 管理画面のページを返す */
+function staffPage_() {
+  return HtmlService.createHtmlOutput(STAFF_HTML)
+    .setTitle('予約状況の管理｜南相馬アニマルクリニック')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+/** 表のメニューから、管理画面の開き方を出す */
+function showStaffHelp() {
+  setup();
+  var conf = readConf_();
+  var msg = '管理画面のURL：\n' + WEBAPP_URL + '?page=staff' +
+    '\n\n合言葉：' + (conf.staffKey || '（設定の表の「スタッフ用の合言葉」）') +
+    '\n\nスマホでは、開いた画面を「ホーム画面に追加」しておくと便利です。';
+  SpreadsheetApp.getUi().alert('スタッフ用の管理画面', msg, SpreadsheetApp.getUi().ButtonSet.OK);
+}
+
+// >>> STAFF_HTML（apps-script/staff.html から build_staff.py が作る。ここは手で直さない）
+var STAFF_HTML = [
+  '<!DOCTYPE html>',
+  '<html lang="ja">',
+  '<head>',
+  '<meta charset="utf-8">',
+  '<base target="_top">',
+  '<title>予約状況の管理</title>',
+  '<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">',
+  '<style>',
+  ':root{--ink:#1B2A4A;--text:#33405A;--muted:#5D6B82;--sky:#EAF3FA;--line:#DCE6EF;--accent:#2A6FB0;--accent-d:#1D5590;--pink:#FCEBEE;--red:#C8323C;--amber:#B26A00;--amber-bg:#FFF4D6;--ok-bg:#EEF6FC;--off:#F3F5F8}',
+  '*{box-sizing:border-box}',
+  'html,body{margin:0;background:#fff}',
+  'body{font-family:\'Inter\',\'Noto Sans JP\',\'Hiragino Sans\',sans-serif;font-optical-sizing:auto;color:var(--text);font-size:16px;line-height:1.7;-webkit-text-size-adjust:100%}',
+  'button,input,select{font:inherit;color:inherit}',
+  '.wrap{max-width:600px;margin:0 auto;padding:14px 14px 60px}',
+  '.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}',
+  '.top h1{font-size:21px;line-height:1.3;margin:0;color:var(--ink);font-weight:700;letter-spacing:.01em}',
+  '.top small{display:block;font-size:12.5px;color:var(--muted);font-weight:400;margin-top:2px}',
+  '.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:500;color:var(--ink)}',
+  '.btn:active{transform:translateY(1px)}',
+  '.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}',
+  '.btn.red{background:#fff;border-color:#E7B4B8;color:var(--red);font-weight:700}',
+  '.btn.sm{padding:6px 12px;min-height:38px;font-size:14px}',
+  '.btn[disabled]{opacity:.5;cursor:default}',
+  '.card{border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;background:#fff}',
+  '.card h2{font-size:18px;margin:0 0 6px;color:var(--ink)}',
+  '.card p{margin:0 0 10px}',
+  '.login input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:20px;letter-spacing:.12em;text-transform:uppercase;margin:6px 0 10px}',
+  '.login label.keep{display:flex;gap:8px;align-items:center;font-size:14.5px;margin-bottom:12px}',
+  '.err{background:var(--pink);color:var(--red);border-radius:12px;padding:10px 14px;font-size:14.5px;margin:10px 0}',
+  '.days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin:0 -2px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}',
+  '.chip{flex:0 0 auto;width:62px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:7px 4px 6px;text-align:center;cursor:pointer;line-height:1.25;position:relative}',
+  '.chip b{display:block;font-size:19px;color:var(--ink);font-weight:700}',
+  '.chip i{display:block;font-style:normal;font-size:12px;color:var(--muted)}',
+  '.chip em{display:block;font-style:normal;font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap}',
+  '.chip.sun i,.chip.sun b{color:var(--red)}',
+  '.chip.closed{background:var(--off)}',
+  '.chip.closed b{color:#8A95A8}',
+  '.chip.on{border-color:var(--accent);background:var(--sky);box-shadow:0 0 0 2px rgba(42,111,176,.18)}',
+  '.chip u{position:absolute;top:-6px;right:-4px;text-decoration:none;background:var(--red);color:#fff;border-radius:10px;font-size:11px;font-weight:700;min-width:20px;height:20px;line-height:20px;padding:0 5px}',
+  '.mon{font-size:12.5px;color:var(--muted);margin:2px 0 0}',
+  '.dayhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 2px}',
+  '.dayhead h2{font-size:22px;margin:0;color:var(--ink)}',
+  '.tag{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;background:var(--sky);color:var(--accent-d)}',
+  '.tag.off{background:var(--off);color:#6B768A}',
+  '.note{font-size:14px;color:var(--muted);margin:2px 0 8px}',
+  '.memo{display:flex;gap:8px;align-items:center;margin:10px 0 4px}',
+  '.memo span{font-size:14px;color:var(--muted);white-space:nowrap}',
+  '.memo input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px}',
+  '.half{margin-top:14px}',
+  '.halfhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}',
+  '.halfhead h3{font-size:16px;margin:0;color:var(--ink)}',
+  '.halfhead div{display:flex;gap:6px}',
+  '.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}',
+  '.cell{border:2px solid var(--line);border-radius:16px;background:#fff;padding:10px 12px 9px;text-align:left;cursor:pointer;min-height:92px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto 1fr;column-gap:8px;position:relative}',
+  '.cell .t{font-size:19px;font-weight:700;color:var(--ink);line-height:1.3}',
+  '.cell .mk{grid-row:1 / span 2;grid-column:2;font-size:34px;line-height:1;font-weight:700;align-self:center}',
+  '.cell .st{font-size:14.5px;font-weight:700;line-height:1.4}',
+  '.cell .why{grid-column:1 / span 2;font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:3px}',
+  '.cell.is-o{border-color:#B9D6EE;background:var(--ok-bg)}',
+  '.cell.is-o .mk,.cell.is-o .st{color:var(--accent)}',
+  '.cell.is-few{border-color:#EBD08F;background:var(--amber-bg)}',
+  '.cell.is-few .mk,.cell.is-few .st{color:var(--amber)}',
+  '.cell.is-x{border-color:#E7B4B8;background:var(--pink)}',
+  '.cell.is-x .mk,.cell.is-x .st{color:var(--red)}',
+  '.cell.is-off{background:var(--off);cursor:default}',
+  '.cell.is-off .mk,.cell.is-off .st,.cell.is-off .t{color:#8A95A8}',
+  '.cell.wait{opacity:.55}',
+  '.cell.wait::after{content:\'\';position:absolute;right:10px;bottom:10px;width:16px;height:16px;border:2.5px solid var(--accent);border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite}',
+  '@keyframes sp{to{transform:rotate(360deg)}}',
+  '.ask{background:#fff;border:1.5px solid #E7B4B8;border-radius:14px;padding:12px;margin-bottom:10px}',
+  '.ask p{margin:0 0 10px;font-size:14.5px}',
+  '.ask div{display:flex;gap:8px}',
+  '.dayops{display:flex;gap:8px;margin-top:16px}',
+  '.dayops .btn{flex:1;white-space:nowrap;font-size:15px;padding:10px 6px}',
+  'details.multi{border:1px solid var(--line);border-radius:16px;padding:0 16px;margin:18px 0 12px}',
+  'details.multi summary{cursor:pointer;padding:14px 0;font-weight:700;color:var(--ink);list-style:none}',
+  'details.multi summary::after{content:\'＋\';float:right;color:var(--muted)}',
+  'details.multi[open] summary::after{content:\'－\'}',
+  '.row{display:flex;gap:10px;align-items:center;margin:0 0 12px;flex-wrap:wrap}',
+  '.row label{font-size:14px;color:var(--muted)}',
+  '.row.two label{width:3.5em}',
+  '.row.two input{flex:1;min-width:0;max-width:240px}',
+  '.row input[type=date]{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;min-height:44px}',
+  '.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}',
+  '.seg label{flex:1;text-align:center;padding:9px 14px;font-size:15px;color:var(--ink);cursor:pointer;border-right:1.5px solid var(--line);min-width:72px}',
+  '.seg label:last-child{border-right:0}',
+  '.seg input{position:absolute;opacity:0;pointer-events:none}',
+  '.seg input:checked+span{font-weight:700;color:var(--accent-d)}',
+  '.seg label:has(input:checked){background:var(--sky)}',
+  '.legend{font-size:13.5px;color:var(--muted);margin-top:18px}',
+  '.legend p{margin:0 0 6px}',
+  '.legend b{color:var(--ink)}',
+  '.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:11px 18px;font-size:14.5px;max-width:92vw;box-shadow:0 6px 24px rgba(27,42,74,.25);opacity:0;pointer-events:none;transition:opacity .2s}',
+  '.toast.show{opacity:1}',
+  '.bar{height:3px;background:linear-gradient(90deg,var(--accent),#7DB3E0,var(--accent));background-size:200% 100%;animation:bar 1s linear infinite;border-radius:2px;visibility:hidden;margin-bottom:6px}',
+  '.bar.on{visibility:visible}',
+  '@keyframes bar{to{background-position:-200% 0}}',
+  '.foot{margin-top:14px;font-size:13px}',
+  '.foot a{color:var(--muted)}',
+  '[hidden]{display:none !important}',
+  '@media (min-width:560px){.grid{grid-template-columns:repeat(4,1fr)}.cell{min-height:112px}}',
+  '</style>',
+  '</head>',
+  '<body>',
+  '<div class="wrap">',
+  '  <div class="top">',
+  '    <h1>予約状況の管理<small id="sub">南相馬アニマルクリニック</small></h1>',
+  '    <button class="btn sm" id="reload" type="button" hidden>更新</button>',
+  '  </div>',
+  '  <div class="bar" id="bar"></div>',
+  '',
+  '  <div class="card login" id="login" hidden>',
+  '    <h2>合言葉を入れてください</h2>',
+  '    <p>院長とスタッフだけが使える画面です。合言葉は、予約のスプレッドシートの「設定」にあります。</p>',
+  '    <input type="text" id="key" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="合言葉">',
+  '    <label class="keep"><input type="checkbox" id="keep" checked> この端末に覚えておく</label>',
+  '    <button class="btn pri" id="enter" type="button">開く</button>',
+  '    <div class="err" id="loginErr" hidden></div>',
+  '  </div>',
+  '',
+  '  <div id="app" hidden>',
+  '    <div class="days" id="days" role="tablist" aria-label="日付"></div>',
+  '    <div id="day"></div>',
+  '',
+  '    <details class="multi" id="multi">',
+  '      <summary>複数の日をまとめて閉じる</summary>',
+  '      <div class="row two"><label for="mFrom">はじめ</label><input type="date" id="mFrom"></div>',
+  '      <div class="row two"><label for="mTo">おわり</label><input type="date" id="mTo"></div>',
+  '      <div class="row">',
+  '        <div class="seg" role="radiogroup" aria-label="時間帯">',
+  '          <label><input type="radio" name="mHalf" value="AM"><span>午前</span></label>',
+  '          <label><input type="radio" name="mHalf" value="PM" checked><span>午後</span></label>',
+  '          <label><input type="radio" name="mHalf" value="ALL"><span>1日</span></label>',
+  '        </div>',
+  '      </div>',
+  '      <div class="row"><button class="btn red" id="mClose" type="button">× 空きなしにする</button><button class="btn" id="mOpen" type="button">元に戻す</button></div>',
+  '      <p class="note">休診日など、もともと受け付けていない枠は変わりません。</p>',
+  '    </details>',
+  '',
+  '    <div class="legend">',
+  '      <p><b>◎</b> 空きあり　<b>△</b> 残り1件　<b>×</b> 空きなし　<b>－</b> 受付なし（休診など）</p>',
+  '      <p>枠を押すと、◎ と × が入れ替わります。ホームページの予約表には、次に開いた時から出ます。</p>',
+  '      <p>Web予約で選べるのは、明日からの日付です。お名前や電話番号は、この画面には出ません。</p>',
+  '    </div>',
+  '    <p class="foot"><a href="#" id="forget">この端末から合言葉を消す</a></p>',
+  '  </div>',
+  '</div>',
+  '<div class="toast" id="toast" role="status" aria-live="polite"></div>',
+  '',
+  '<script>',
+  '(function () {',
+  '  var KEY = \'\', VIEW = null, SEL = \'\', BUSY = false, ASK = \'\';',
+  '  var LS = \'msv_staff_key\';',
+  '  function $(id) { return document.getElementById(id); }',
+  '  function esc(s) { return String(s == null ? \'\' : s).replace(/[&<>"\']/g, function (c) { return { \'&\': \'&amp;\', \'<\': \'&lt;\', \'>\': \'&gt;\', \'"\': \'&quot;\', "\'": \'&#39;\' }[c]; }); }',
+  '  function store(v) { try { if (v) localStorage.setItem(LS, v); else localStorage.removeItem(LS); } catch (e) { /* 覚えられない端末では、毎回入れてもらう */ } }',
+  '  function stored() { try { return localStorage.getItem(LS) || \'\'; } catch (e) { return \'\'; } }',
+  '',
+  '  function call(body, cb) {',
+  '    body.key = KEY;',
+  '    var raw = JSON.stringify(body);',
+  '    var fail = { ok: false, code: \'net\', message: \'通信できませんでした。電波の良い所で、もう一度お試しください。\' };',
+  '    if (window.google && google.script && google.script.run) {',
+  '      google.script.run.withSuccessHandler(function (r) { cb(r || fail); }).withFailureHandler(function () { cb(fail); }).staffCall(raw);',
+  '    } else if (window.STAFF_MOCK) {',
+  '      setTimeout(function () { cb(window.STAFF_MOCK(JSON.parse(raw))); }, 120);',
+  '    } else {',
+  '      cb({ ok: false, code: \'net\', message: \'この画面は、公開したWebアプリのURLから開いてください。\' });',
+  '    }',
+  '  }',
+  '  function busy(on) { BUSY = on; $(\'bar\').className = \'bar\' + (on ? \' on\' : \'\'); }',
+  '  var toastT = 0;',
+  '  function toast(msg) {',
+  '    var t = $(\'toast\'); t.textContent = msg; t.className = \'toast show\';',
+  '    clearTimeout(toastT); toastT = setTimeout(function () { t.className = \'toast\'; }, 3200);',
+  '  }',
+  '',
+  '  function showLogin(msg) {',
+  '    $(\'app\').hidden = true; $(\'reload\').hidden = true; $(\'login\').hidden = false;',
+  '    var e = $(\'loginErr\'); e.hidden = !msg; e.textContent = msg || \'\';',
+  '    $(\'key\').value = \'\';',
+  '  }',
+  '  function onResult(r, quiet) {',
+  '    busy(false);',
+  '    if (!r || !r.ok) {',
+  '      var code = r && r.code;',
+  '      if (code === \'auth\' || code === \'unset\' || code === \'locked\') { if (code === \'auth\') { KEY = \'\'; store(\'\'); } showLogin(r.message); return false; }',
+  '      toast((r && r.message) || \'うまく動きませんでした。\');',
+  '      render();',
+  '      return false;',
+  '    }',
+  '    VIEW = r;',
+  '    if (!SEL || !dayOf(SEL)) {',
+  '      SEL = r.days.length ? r.days[0].d : \'\';',
+  '      for (var i = 0; i < r.days.length; i++) if (r.days[i].t && r.days[i].t !== \'休診日\') { SEL = r.days[i].d; break; }   // はじめは、いちばん近い受付日',
+  '    }',
+  '    $(\'login\').hidden = true; $(\'app\').hidden = false; $(\'reload\').hidden = false;',
+  '    $(\'sub\').textContent = (r.name || \'南相馬アニマルクリニック\') + \'・\' + r.at + \' 時点\';',
+  '    render();',
+  '    if (r.note && !quiet) toast(r.note);',
+  '    return true;',
+  '  }',
+  '  function load() { busy(true); call({ action: \'staff_get\' }, function (r) { onResult(r, true); }); }',
+  '  function send(changes, memo) {',
+  '    if (BUSY || !changes.length) return;',
+  '    busy(true); ASK = \'\';',
+  '    call({ action: \'staff_set\', changes: changes, memo: memo || \'\' }, function (r) { onResult(r, false); });',
+  '  }',
+  '',
+  '  function dayOf(d) { if (!VIEW) return null; for (var i = 0; i < VIEW.days.length; i++) if (VIEW.days[i].d === d) return VIEW.days[i]; return null; }',
+  '  function typeShort(t) {',
+  '    return { \'診療日\': \'診療\', \'午前診療\': \'午前のみ\', \'午後診療\': \'午後のみ\', \'看護師対応日\': \'看護師\', \'看護師（午前）\': \'看護師 午前\', \'看護師（午後）\': \'看護師 午後\', \'休診日\': \'休診\' }[t] || \'未入力\';',
+  '  }',
+  '  function jdate(d) { var p = d.split(\'-\'); return (+p[1]) + \'月\' + (+p[2]) + \'日\'; }',
+  '',
+  '  function render() {',
+  '    if (!VIEW) return;',
+  '    var h = \'\', lastMon = \'\';',
+  '    VIEW.days.forEach(function (x) {',
+  '      var manual = 0, k;',
+  '      for (k in x.c) if (x.c[k].m === \'x\') manual++;',
+  '      var closed = x.t === \'休診日\' || !x.t;',
+  '      var mon = x.d.slice(5, 7);',
+  '      h += \'<button type="button" role="tab" class="chip\' + (x.w === \'日\' ? \' sun\' : \'\') + (closed ? \' closed\' : \'\') + (x.d === SEL ? \' on\' : \'\') + \'" data-d="\' + x.d + \'" aria-selected="\' + (x.d === SEL) + \'">\' +',
+  '        \'<i>\' + (mon !== lastMon ? (+mon) + \'月 \' : \'\') + x.w + \'</i><b>\' + (+x.d.slice(8)) + \'</b><em>\' + esc(typeShort(x.t)) + \'</em>\' + (manual ? \'<u aria-label="手で閉じた枠 \' + manual + \'">\' + manual + \'</u>\' : \'\') + \'</button>\';',
+  '      lastMon = mon;',
+  '    });',
+  '    $(\'days\').innerHTML = h;',
+  '    var on = $(\'days\').querySelector(\'.chip.on\');',
+  '    if (on && on.scrollIntoView && !render.done) { on.scrollIntoView({ inline: \'center\', block: \'nearest\' }); }',
+  '    render.done = true;',
+  '',
+  '    var x = dayOf(SEL);',
+  '    if (!x) { $(\'day\').innerHTML = \'\'; return; }',
+  '    var closed = x.t === \'休診日\' || !x.t;',
+  '    var memoVal = ($(\'memo\') && $(\'memo\').value) || \'\';',
+  '    var out = \'<div class="dayhead"><h2>\' + jdate(x.d) + \'（\' + x.w + \'）</h2><span class="tag\' + (closed ? \' off\' : \'\') + \'">\' + esc(x.t || \'区分が未入力\') + \'</span></div>\';',
+  '    if (x.n) out += \'<p class="note">\' + esc(x.n) + \'</p>\';',
+  '    if (!x.t) out += \'<p class="note">「診療日」の表に区分が入っていないため、Web予約は受け付けていません。</p>\';',
+  '    else if (closed && !x.n) out += \'<p class="note">休診日のため、Web予約は受け付けていません。</p>\';',
+  '    if (!closed) out += \'<div class="memo"><span>メモ</span><input type="text" id="memo" maxlength="30" placeholder="例：往診・オペ（入れなくても大丈夫）" value="\' + esc(memoVal) + \'"></div>\';',
+  '    [[\'AM\', \'午前\'], [\'PM\', \'午後\']].forEach(function (hf) {',
+  '      var any = false;',
+  '      VIEW.slots[hf[0]].forEach(function (t) { if (x.c[t].p !== \'off\') any = true; });',
+  '      out += \'<div class="half"><div class="halfhead"><h3>\' + hf[1] + \'</h3>\' +',
+  '        (any ? \'<div><button type="button" class="btn sm red" data-bulk="\' + hf[0] + \'" data-to="x">\' + hf[1] + \'を閉じる</button><button type="button" class="btn sm" data-bulk="\' + hf[0] + \'" data-to="auto">戻す</button></div>\' : \'\') +',
+  '        \'</div>\';',
+  '      VIEW.slots[hf[0]].forEach(function (t) {',
+  '        if (ASK === t) out += \'<div class="ask"><p>\' + t + \' は、予約が上限の \' + VIEW.cap + \'件まで入っています。<br>1件ぶんだけ空けますか？</p><div><button type="button" class="btn pri sm" data-force="\' + t + \'">1件ぶん空ける</button><button type="button" class="btn sm" data-cancel="1">やめる</button></div></div>\';',
+  '      });',
+  '      out += \'<div class="grid">\';',
+  '      VIEW.slots[hf[0]].forEach(function (t) {',
+  '        var c = x.c[t], n = c.web + c.cal;',
+  '        var mk = { o: \'◎\', few: \'△\', x: \'×\', off: \'－\' }[c.p];',
+  '        var st = { o: \'空きあり\', few: \'残り1件\', x: \'空きなし\', off: \'受付なし\' }[c.p];',
+  '        var why = \'\';',
+  '        if (c.p === \'off\') why = \'\';',
+  '        else if (c.m === \'x\') why = \'手で閉じています\' + (c.memo ? \'（\' + c.memo + \'）\' : \'\');',
+  '        else if (c.m === \'o\' && n >= VIEW.cap) why = \'手で1件ぶん空けています\';',
+  '        if (c.p !== \'off\' && n) why += (why ? \'・\' : \'\') + \'予約 \' + n + \'件\' + (c.web && c.cal ? \'（Web \' + c.web + \'・カレンダー \' + c.cal + \'）\' : (c.web ? \'（Web）\' : \'（カレンダー）\'));',
+  '        if (c.p === \'x\' && !c.m) why = \'予約 \' + n + \'件で満員\';',
+  '        out += \'<button type="button" class="cell is-\' + c.p + \'" data-t="\' + t + \'"\' + (c.p === \'off\' ? \' disabled\' : \'\') +',
+  '          \' aria-label="\' + t + \' \' + st + \'"><span class="t">\' + t + \'</span><span class="mk" aria-hidden="true">\' + mk + \'</span><span class="st">\' + st + \'</span><span class="why">\' + esc(why) + \'</span></button>\';',
+  '      });',
+  '      out += \'</div></div>\';',
+  '    });',
+  '    if (!closed) out += \'<div class="dayops"><button type="button" class="btn red" data-bulk="ALL" data-to="x">1日すべて閉じる</button><button type="button" class="btn" data-bulk="ALL" data-to="auto">1日を元に戻す</button></div>\';',
+  '    $(\'day\').innerHTML = out;',
+  '',
+  '    var first = VIEW.days.length ? VIEW.days[0].d : \'\', last = VIEW.days.length ? VIEW.days[VIEW.days.length - 1].d : \'\';',
+  '    [\'mFrom\', \'mTo\'].forEach(function (id) { var el = $(id); el.min = first; el.max = last; if (!el.value) el.value = SEL || first; });',
+  '  }',
+  '',
+  '  function memo() { var m = $(\'memo\'); return m ? m.value.trim() : \'\'; }',
+  '  function slotsOf(half) { return half === \'ALL\' ? VIEW.slots.AM.concat(VIEW.slots.PM) : VIEW.slots[half]; }',
+  '',
+  '  $(\'days\').addEventListener(\'click\', function (e) {',
+  '    var b = e.target.closest ? e.target.closest(\'.chip\') : null;',
+  '    if (!b || BUSY) return;',
+  '    SEL = b.getAttribute(\'data-d\'); ASK = \'\';',
+  '    var m = $(\'memo\'); if (m) m.value = \'\';',
+  '    $(\'mFrom\').value = SEL; $(\'mTo\').value = SEL;',
+  '    render();',
+  '  });',
+  '  $(\'day\').addEventListener(\'click\', function (e) {',
+  '    if (BUSY || !e.target.closest) return;',
+  '    var x = dayOf(SEL); if (!x) return;',
+  '    var f = e.target.closest(\'[data-force]\');',
+  '    if (f) { send([{ d: SEL, t: f.getAttribute(\'data-force\'), to: \'o\' }], memo()); return; }',
+  '    if (e.target.closest(\'[data-cancel]\')) { ASK = \'\'; render(); return; }',
+  '    var bulk = e.target.closest(\'[data-bulk]\');',
+  '    if (bulk) {',
+  '      var to = bulk.getAttribute(\'data-to\');',
+  '      send(slotsOf(bulk.getAttribute(\'data-bulk\')).filter(function (t) { return x.c[t].p !== \'off\'; }).map(function (t) { return { d: SEL, t: t, to: to }; }), memo());',
+  '      return;',
+  '    }',
+  '    var cell = e.target.closest(\'.cell\');',
+  '    if (!cell || cell.disabled) return;',
+  '    var t = cell.getAttribute(\'data-t\'), c = x.c[t];',
+  '    if (c.p === \'x\' && !c.m) { ASK = ASK === t ? \'\' : t; render(); return; }   // 件数でうまっている枠は、確かめてから空ける',
+  '    cell.className += \' wait\';',
+  '    send([{ d: SEL, t: t, to: c.p === \'x\' ? \'o\' : \'x\' }], memo());',
+  '  });',
+  '  function multi(to) {',
+  '    if (BUSY || !VIEW) return;',
+  '    var a = $(\'mFrom\').value, b = $(\'mTo\').value;',
+  '    if (!a || !b) { toast(\'はじめの日と、おわりの日を選んでください。\'); return; }',
+  '    if (b < a) { var s = a; a = b; b = s; }',
+  '    var half = \'PM\', r = document.getElementsByName(\'mHalf\');',
+  '    for (var i = 0; i < r.length; i++) if (r[i].checked) half = r[i].value;',
+  '    var list = [];',
+  '    VIEW.days.forEach(function (x) {',
+  '      if (x.d < a || x.d > b) return;',
+  '      slotsOf(half).forEach(function (t) { if (x.c[t].p !== \'off\') list.push({ d: x.d, t: t, to: to }); });',
+  '    });',
+  '    if (!list.length) { toast(\'その期間に、変えられる枠がありません。\'); return; }',
+  '    send(list, memo());',
+  '  }',
+  '  $(\'mClose\').addEventListener(\'click\', function () { multi(\'x\'); });',
+  '  $(\'mOpen\').addEventListener(\'click\', function () { multi(\'auto\'); });',
+  '  $(\'reload\').addEventListener(\'click\', function () { if (!BUSY) load(); });',
+  '  $(\'forget\').addEventListener(\'click\', function (e) { e.preventDefault(); KEY = \'\'; store(\'\'); VIEW = null; showLogin(\'\'); });',
+  '  function enter() {',
+  '    var v = $(\'key\').value.trim();',
+  '    if (!v || BUSY) return;',
+  '    KEY = v;',
+  '    busy(true);',
+  '    call({ action: \'staff_get\' }, function (r) { if (onResult(r, true) && $(\'keep\').checked) store(KEY); });',
+  '  }',
+  '  $(\'enter\').addEventListener(\'click\', enter);',
+  '  $(\'key\').addEventListener(\'keydown\', function (e) { if (e.key === \'Enter\') enter(); });',
+  '',
+  '  KEY = stored();',
+  '  if (KEY) load(); else showLogin(\'\');',
+  '})();',
+  '</script>',
+  '</body>',
+  '</html>'
+].join('\n');
+// <<< STAFF_HTML
+
 // ===================== 設定・道具 =====================
 
 function readConf_() {
@@ -835,7 +1422,8 @@ function readConf_() {
     tel: String(conf['電話番号']).trim() || DEFAULTS['電話番号'],
     holidaysClosed: !/^(いいえ|しない|no|false|0)$/i.test(String(conf['祝日は休診']).trim()),
     calOn: !/^(いいえ|しない|no|false|0)$/i.test(String(conf['カレンダー連携']).trim()),
-    calId: String(conf['カレンダーID'] == null ? '' : conf['カレンダーID']).trim()
+    calId: String(conf['カレンダーID'] == null ? '' : conf['カレンダーID']).trim(),
+    staffKey: String(conf['スタッフ用の合言葉'] == null ? '' : conf['スタッフ用の合言葉']).trim()
   };
 }
 
@@ -887,6 +1475,7 @@ function onOpen() {
     .addItem('カレンダー連携を始める（初回に1回）', 'enableCalendarSync')
     .addItem('予約の表をカレンダーへ反映する', 'syncCalendar')
     .addSeparator()
+    .addItem('スタッフ用の管理画面の開き方', 'showStaffHelp')
     .addItem('表を整える（初回・崩れた時）', 'setup')
     .addToUi();
 }
@@ -950,6 +1539,15 @@ function setup() {
   var haveKeys = {};
   if (conf.getLastRow() >= 1) conf.getRange(1, 1, conf.getLastRow(), 1).getValues().forEach(function (r) { haveKeys[String(r[0]).trim()] = 1; });
   Object.keys(DEFAULTS).forEach(function (k) { if (!haveKeys[k]) conf.appendRow([k, DEFAULTS[k]]); });
+  ensureStaffKey_(conf);
+
+  var mark = ss.getSheetByName(SHEET_MARK) || ss.insertSheet(SHEET_MARK);
+  if (mark.getLastRow() === 0) mark.appendRow(MARK_HEADERS);
+  mark.setFrozenRows(1);
+  mark.getRange(1, 1, 1, MARK_HEADERS.length).setFontWeight('bold').setBackground('#FFF4D6');
+  mark.getRange(2, 1, 1000, 2).setNumberFormat('@');
+  mark.getRange(2, 3, 1000, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(MARK_STATES, true).setAllowInvalid(false).build());
   // 「カレンダーID」は空のままで、自分のメインのカレンダーを使う
   conf.getRange(1, 1, conf.getLastRow(), 1).setFontWeight('bold');
 }

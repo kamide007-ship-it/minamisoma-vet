@@ -117,7 +117,8 @@ function makeEnv() {
       newTrigger: (fn) => { const b = { forSpreadsheet: () => b, onEdit: () => b, create: () => { const tr = { getHandlerFunction: () => fn }; cal.triggers.push(tr); return tr; } }; return b; }
     },
     Utilities: { formatDate: fmt, getUuid: () => '12345678-aaaa-bbbb-cccc-1234567890ab' },
-    ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (s) => ({ content: s, setMimeType() { return this; } }) }
+    ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (s) => ({ content: s, setMimeType() { return this; } }) },
+    HtmlService: { createHtmlOutput: (html) => { const o = { html, title: '', meta: {}, setTitle(x) { o.title = x; return o; }, addMetaTag(k, v) { o.meta[k] = v; return o; } }; return o; } }
   };
   vm.createContext(ctx);
   vm.runInContext(SRC, ctx, { filename: 'Code.gs' });
@@ -606,6 +607,152 @@ test('カレンダーの読みは2分ためる。申し込みの時は読み直�
   env.cal.allDay(d1, '10:00A'); env.cal.allDay(d1, '10:20B');
   assert.ok(!get(env).used[d1 + ' 10:00'], 'ためた結果を使う');
   assert.strictEqual(post(env, baseBody(d1)).code, 'full', '申し込みの時は読み直す');
+});
+
+// ===================== 枠の開け閉め・スタッフ用の管理画面 =====================
+
+function keyOf(env) { return env.sheets['設定'].rows.find((r) => r[0] === 'スタッフ用の合言葉')[1]; }
+function staff(env, body, key) {
+  return JSON.parse(env.ctx.doPost({ postData: { contents: JSON.stringify(Object.assign({ key: key === undefined ? keyOf(env) : key }, body)) } }).content);
+}
+function cellOf(view, d, t) { return view.days.find((x) => x.d === d).c[t]; }
+function markRows(env) { return env.sheets['枠の開け閉め'].rows.slice(1).filter((r) => r[0]); }
+
+test('表を整えると、合言葉（8文字）と「枠の開け閉め」の表ができる。今ある合言葉は変えない', () => {
+  const env = freshEnv();
+  const k = keyOf(env);
+  assert.ok(/^[A-HJ-NP-Z2-9]{8}$/.test(k), '合言葉の形: ' + k);
+  assert.strictEqual(env.sheets['枠の開け閉め'].rows[0].join('|'), '日付|時刻|状態|メモ|変更日時');
+  env.sheets['設定'].rows.find((r) => r[0] === 'スタッフ用の合言葉')[1] = 'JIBUNDE99';
+  env.ctx.setup();
+  assert.strictEqual(keyOf(env), 'JIBUNDE99');
+});
+
+test('管理画面：合言葉が無い・ちがう時は何も返さず、何も変えない。20回まちがえると10分開けない', () => {
+  const env = freshEnv();
+  const bad = staff(env, { action: 'staff_set', changes: [{ d: d1, t: '10:00', to: 'x' }] }, 'WRONGKEY');
+  assert.strictEqual(bad.code, 'auth');
+  assert.ok(!bad.days);
+  assert.strictEqual(staff(env, { action: 'staff_get' }, '').code, 'auth');
+  assert.strictEqual(markRows(env).length, 0);
+  assert.ok(!get(env).used[d1 + ' 10:00']);
+  assert.ok(staff(env, { action: 'staff_get' }, keyOf(env).toLowerCase() + ' ').ok, '大文字小文字・前後の空白は問わない');
+  for (let i = 0; i < 20; i++) staff(env, { action: 'staff_get' }, 'X' + i);
+  assert.strictEqual(staff(env, { action: 'staff_get' }).code, 'locked', '正しい合言葉でも、しばらく開けない');
+
+  const env2 = freshEnv();
+  env2.sheets['設定'].rows.find((r) => r[0] === 'スタッフ用の合言葉')[1] = 'abc';   // 短すぎる合言葉は使えない
+  assert.strictEqual(staff(env2, { action: 'staff_get' }, 'abc').code, 'unset');
+});
+
+test('管理画面：◎の枠を押すと「空きなし」になり、ホームページでは満員。もう一度押すと◎に戻る', () => {
+  const env = freshEnv();
+  let v = staff(env, { action: 'staff_get' });
+  assert.ok(v.ok);
+  assert.strictEqual(v.days[0].d, addDays(today, 1));
+  assert.strictEqual(cellOf(v, d1, '10:00').p, 'o');
+  v = staff(env, { action: 'staff_set', changes: [{ d: d1, t: '10:00', to: 'x' }], memo: '電話予約' });
+  assert.strictEqual(cellOf(v, d1, '10:00').p, 'x');
+  assert.strictEqual(cellOf(v, d1, '10:00').m, 'x');
+  assert.strictEqual(cellOf(v, d1, '10:00').memo, '電話予約');
+  const a = get(env);
+  assert.strictEqual(a.used[d1 + ' 10:00'], 2);
+  assert.ok(!JSON.stringify(a).includes('電話予約'), 'メモはホームページに出さない');
+  assert.strictEqual(post(env, baseBody(d1)).code, 'full');
+  assert.strictEqual(env.mails.length, 0);
+  v = staff(env, { action: 'staff_set', changes: [{ d: d1, t: '10:00', to: 'o' }] });
+  assert.strictEqual(cellOf(v, d1, '10:00').p, 'o');
+  assert.strictEqual(markRows(env).length, 0);
+  assert.ok(!get(env).used[d1 + ' 10:00']);
+  assert.ok(post(env, baseBody(d1)).ok);
+});
+
+test('管理画面：午後をまとめて閉じる・1日を元に戻す。休診の半日は変えない', () => {
+  const env = freshEnv();
+  const pm = ['14:00', '14:30', '15:00', '15:30'];
+  let v = staff(env, { action: 'staff_set', memo: '往診', changes: pm.map((t) => ({ d: d1, t, to: 'x' })) });
+  pm.forEach((t) => assert.strictEqual(cellOf(v, d1, t).p, 'x'));
+  assert.strictEqual(cellOf(v, d1, '11:30').p, 'o');
+  assert.ok(/4 枠/.test(v.note));
+  const a = get(env);
+  pm.forEach((t) => assert.strictEqual(a.used[d1 + ' ' + t], 2));
+  // 午前診療の日の午後・受付期間の外・でたらめな時刻は変えない
+  v = staff(env, { action: 'staff_set', changes: [{ d: dAm, t: '14:00', to: 'x' }, { d: dFar, t: '10:00', to: 'x' }, { d: d1, t: '09:00', to: 'x' }, { d: 'x', t: '10:00', to: 'x' }, { d: d1, t: '10:00', to: 'zzz' }] });
+  assert.strictEqual(markRows(env).length, 4);
+  assert.strictEqual(cellOf(v, dAm, '14:00').p, 'off');
+  assert.ok(/受け付けていない 2 枠/.test(v.note));
+  // 元に戻す
+  v = staff(env, { action: 'staff_set', changes: ['10:00', '10:30', '11:00', '11:30'].concat(pm).map((t) => ({ d: d1, t, to: 'auto' })) });
+  assert.strictEqual(markRows(env).length, 0);
+  pm.forEach((t) => assert.strictEqual(cellOf(v, d1, t).p, 'o'));
+});
+
+test('管理画面：予約が上限まで入った枠を「空きあり」にすると1件ぶんだけ空く。申し込みが入ると、また満員に戻る', () => {
+  const env = freshEnv();
+  env.cal.allDay(d1, '10:00🐩架空 太郎');
+  env.cal.allDay(d1, '10:15🐈‍⬛架空 花');
+  let v = staff(env, { action: 'staff_get' });
+  assert.strictEqual(cellOf(v, d1, '10:00').p, 'x');
+  assert.strictEqual(cellOf(v, d1, '10:00').m, '');
+  assert.strictEqual(cellOf(v, d1, '10:00').cal, 2);
+  v = staff(env, { action: 'staff_set', changes: [{ d: d1, t: '10:00', to: 'o' }] });
+  assert.strictEqual(cellOf(v, d1, '10:00').p, 'few');
+  assert.strictEqual(cellOf(v, d1, '10:00').m, 'o');
+  assert.strictEqual(get(env).used[d1 + ' 10:00'], 1);
+  assert.ok(post(env, baseBody(d1, { tel: '090-0000-0001' })).ok);
+  assert.strictEqual(markRows(env).length, 0, '空けた印は、申し込みが入ったら役目を終える');
+  assert.strictEqual(post(env, baseBody(d1, { tel: '090-0000-0002' })).code, 'full');
+  v = staff(env, { action: 'staff_get' });
+  assert.strictEqual(cellOf(v, d1, '10:00').p, 'x');
+  assert.strictEqual(cellOf(v, d1, '10:00').web, 1);
+});
+
+test('管理画面に出るのは件数だけ。お名前・電話番号・症状・予定の題名は出ない', () => {
+  const env = freshEnv();
+  env.cal.allDay(d1, '11:00🐩山田ポチ　下痢　090-0000-1111');
+  assert.ok(post(env, baseBody(d1)).ok);
+  const txt = JSON.stringify(staff(env, { action: 'staff_get' }));
+  ['南相馬 花子', 'ココ', '090-1234-5678', 'hana@example.com', '吐いています', '山田', '下痢', '0000-1111'].forEach((w) => assert.ok(!txt.includes(w), w + ' が出ている'));
+  assert.ok(!txt.includes(keyOf(env)), '合言葉も返さない');
+});
+
+test('「枠の開け閉め」の表を手で直してもよい（日付の書き方・下の行が勝つ・読めない行は使わない・過ぎた日は消える）', () => {
+  const env = freshEnv();
+  const sh = env.sheets['枠の開け閉め'];
+  sh.appendRow([d1.replace(/-/g, '/'), '14:00', '空きなし', 'オペ', '']);
+  sh.appendRow([d1, '9:99', '空きなし', '', '']);
+  sh.appendRow([d1, '15:00', 'とじる', '', '']);
+  sh.appendRow([d1, '14:30', '空きなし', '', '']);
+  sh.appendRow([d1, '14:30', '空きあり', '', '']);
+  sh.appendRow([addDays(today, -3), '10:00', '空きなし', '', '2026/01/01 09:00']);
+  const a = get(env);
+  assert.strictEqual(a.used[d1 + ' 14:00'], 2);
+  assert.ok(!a.used[d1 + ' 15:00'] && !a.used[d1 + ' 14:30']);
+  staff(env, { action: 'staff_set', changes: [{ d: d1, t: '10:00', to: 'x' }] });
+  const rows = markRows(env);
+  assert.deepStrictEqual(rows.map((r) => r[0] + ' ' + r[1] + ' ' + r[2]), [d1 + ' 10:00 空きなし', d1 + ' 14:00 空きなし', d1 + ' 14:30 空きあり']);
+  assert.strictEqual(rows[1][3], 'オペ');
+});
+
+test('管理画面のページ：?page=staff でHTMLを返す。中身は staff.html と同じで、合言葉は入っていない', () => {
+  const env = freshEnv();
+  const out = env.ctx.doGet({ parameter: { page: 'staff' } });
+  const src = fs.readFileSync(path.join(__dirname, '..', 'apps-script', 'staff.html'), 'utf8').replace(/\n+$/, '');
+  assert.strictEqual(out.html, src, 'python3 reserve/build_staff.py を動かして、Code.gs に埋め込み直してください');
+  assert.ok(out.meta.viewport);
+  assert.ok(!out.html.includes(keyOf(env)));
+  // 画面から直接呼ぶ入口も、合言葉が要る
+  assert.strictEqual(env.ctx.staffCall(JSON.stringify({ action: 'staff_get', key: 'nope' })).code, 'auth');
+  assert.ok(env.ctx.staffCall(JSON.stringify({ action: 'staff_get', key: keyOf(env) })).ok);
+  assert.strictEqual(env.ctx.staffCall('{こわれた文字').code, 'error');
+});
+
+test('カレンダー連携を切っていても、枠の開け閉めは使える', () => {
+  const env = freshEnv();
+  env.sheets['設定'].rows.forEach((r) => { if (r[0] === 'カレンダー連携') r[1] = 'いいえ'; });
+  const v = staff(env, { action: 'staff_set', changes: [{ d: dNurse, t: '10:00', to: 'x' }] });
+  assert.strictEqual(cellOf(v, dNurse, '10:00').p, 'x');
+  assert.strictEqual(post(env, baseBody(dNurse, { menu: 'nail', c1: { d: dNurse, t: '10:00' } })).code, 'full');
 });
 
 console.log('\n' + passed + ' tests passed');
