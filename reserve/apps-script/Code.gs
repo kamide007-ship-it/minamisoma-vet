@@ -12,7 +12,19 @@
  *   予約   … 申し込み1件につき1行。状態（仮予約/確定/キャンセル）と確定日時はスタッフが入れる
  *   診療日   … 日付と区分（診療日/午前診療/午後診療/看護師対応日/休診日）。スタッフが月に1回入れる
  *   休業予定 … 学会・年末年始などのお休み。開始日〜終了日と区分（休診/午前休み/午後休み/祝日でも診療）
- *   設定     … 通知先メール・1枠の上限・受付する日数・祝日は休診にするか など
+ *   設定     … 通知先メール・1枠の上限・受付する日数・祝日は休診にするか・カレンダー連携 など
+ *
+ * Googleカレンダーとの連携（設定の「カレンダー連携」が「はい」の時）
+ *   カレンダー → Web予約
+ *     ・題名の頭に時刻がある予定（例「10:00🐩…」「10:15…」「15:30〜16:00…」「16時…」）は、その枠を1件うまりと数える
+ *     ・時刻つきの予定（終日でない予定）は、重なる枠を1件ずつ数える
+ *     ・題名に「休診」がある予定の日は受け付けない（「午前休診」「午後休診」は半日だけ）
+ *     ・それ以外の予定（時刻の無い手術・スタッフの休みなど）は数えない
+ *     ・題名や電話番号は、外には一切返さない（返すのは枠ごとの件数だけ）
+ *   Web予約 → カレンダー
+ *     ・申し込みが入ると、第1希望日に終日の予定「10:00🐩【Web仮】…」を作る
+ *     ・表の「状態」を「確定」にすると【Web】に変わり、確定日時へ動く。「キャンセル」にすると予定を消す
+ *     ・この反映は、表のメニュー「Web予約 → カレンダー連携を始める」を1回押すと自動になる
  *
  * 予約を受けない日（強い順）
  *   1. 休業予定の表に入っている日（休診・午前休み・午後休み）
@@ -30,7 +42,7 @@ var OFF_KINDS = ['休診', '午前休み', '午後休み', '祝日でも診療']
 
 var REQ_HEADERS = ['受付番号', '受付日時', '状態', '内容', '第1希望日', '第1希望時刻', '第2希望日', '第2希望時刻',
   '確定日', '確定時刻', '当院のご利用', 'お名前', 'ふりがな', '電話番号', 'メール', 'ご連絡の方法',
-  '動物の種類', '動物のお名前', '年齢', '体重', '症状・ご相談', '経路', 'メモ'];
+  '動物の種類', '動物のお名前', '年齢', '体重', '症状・ご相談', '経路', 'メモ', 'カレンダーの予定ID'];
 var COL = {}; REQ_HEADERS.forEach(function (h, i) { COL[h] = i; });
 
 var STATES = ['仮予約', '確定', 'キャンセル'];
@@ -61,8 +73,13 @@ var DEFAULTS = {
   '受付する日数': 30,
   '病院名': '南相馬アニマルクリニック',
   '電話番号': '0244-32-1583',
-  '祝日は休診': 'はい'
+  '祝日は休診': 'はい',
+  'カレンダー連携': 'はい',
+  'カレンダーID': ''
 };
+
+var CAL_TAG = 'webRsv';          // Web予約が作った予定の目印（この予定は、カレンダー側では数えない）
+var CAL_EMOJI = { '犬': '🐩', '猫': '🐈‍⬛', 'うさぎ': '🐇', 'フェレット': '🐾', '小鳥': '🐦', 'ハムスター': '🐹', 'モルモット': '🐹' };
 
 var SPECIES = ['犬', '猫', 'うさぎ', 'フェレット', '小鳥', 'ハムスター', 'モルモット', 'その他'];
 
@@ -96,12 +113,13 @@ function availability_() {
   var today = today_();
   var last = addDays_(today, conf.windowDays + 1);
   var days = [];
-  var map = readDays_(conf, today, last);
+  var busy = calBusy_(conf, today, last, false);
+  var map = readDays_(conf, today, last, busy);
   Object.keys(map).sort().forEach(function (d) {
     if (d >= today && d <= last) days.push({ d: d, t: map[d].t, m: map[d].m, n: map[d].n || '' });
   });
   return {
-    ok: true, today: today, days: days, used: usedCounts_(today, last), cap: conf.cap,
+    ok: true, today: today, days: days, used: mergeUsed_(usedCounts_(today, last), busy.used), cap: conf.cap,
     cfg: { slots: CFG.slots, typeSlots: CFG.typeSlots, vetTypes: CFG.vetTypes, windowDays: conf.windowDays, cap: conf.cap, menus: CFG.menus }
   };
 }
@@ -110,8 +128,9 @@ function availability_() {
 function today_() { return dstr_(new Date()); }
 
 /** 予約に使う日の区分。診療日の表に、祝日と休業予定を重ねたもの（from〜to の範囲） */
-function readDays_(conf, from, to) {
-  return applyOffDays_(readRawDays_(), readOffDays_(), conf.holidaysClosed, from, to);
+function readDays_(conf, from, to, busy) {
+  var map = applyOffDays_(readRawDays_(), readOffDays_(), conf.holidaysClosed, from, to);
+  return applyCalOff_(map, busy ? busy.off : {});
 }
 
 /** 診療日の表に入っている、そのままの区分 */
@@ -321,12 +340,14 @@ function submit_(b) {
 
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
-  var id, c2note = '';
+  var id, c2note = '', rowIdx = 0;
   try {
     var conf = readConf_();
     var today = today_();
-    var dayMap = readDays_(conf, today, addDays_(today, conf.windowDays + 1));
-    var used = usedCounts_(today, addDays_(today, conf.windowDays + 1));
+    var lastDay = addDays_(today, conf.windowDays + 1);
+    var busy = calBusy_(conf, today, lastDay, true);   // 申し込みの時は、カレンダーを読み直す
+    var dayMap = readDays_(conf, today, lastDay, busy);
+    var used = mergeUsed_(usedCounts_(today, lastDay), busy.used);
     var st1 = slotState_(b.c1, menu, conf, today, dayMap, used);
     if (st1 === 'full') return { ok: false, code: 'full', message: 'その時間は、たった今うまってしまいました。別の時間をお選びください。' };
     if (st1 !== 'ok') return { ok: false, code: 'closed', message: 'その日時は、いまは受け付けていません。別の日時をお選びください。' };
@@ -359,13 +380,27 @@ function submit_(b) {
     row[COL['症状・ご相談']] = f.note;
     row[COL['経路']] = b.from === 'chat' ? '症状の相談チャットから' : 'Web予約';
     row[COL['メモ']] = c2note;
-    sheet_(SHEET_REQ).appendRow(row.map(cellSafe_));
+    var reqSheet = sheet_(SHEET_REQ);
+    reqSheet.appendRow(row.map(cellSafe_));
+    rowIdx = reqSheet.getLastRow();
     cache.put(rlKey, String(n + 1), 1800);
   } finally {
     lock.releaseLock();
   }
 
   var info = { id: id, menu: menu.name, c1: b.c1, c2: c2, f: f, conf: readConf_() };
+  // カレンダーに予定を作る。失敗しても、申し込みは受け付けたままにする
+  try {
+    var evId = calAdd_(info.conf, {
+      id: id, d: b.c1.d, t: b.c1.t, state: '仮予約', visit: f.visit, owner: f.owner, kana: f.kana, tel: f.tel, email: f.email,
+      species: f.species === 'その他' ? 'その他（' + f.speciesOther + '）' : f.species, petName: f.petName,
+      age: f.age, weight: f.weight, note: f.note, menu: menu.name, c2: c2 ? slotText_(c2) : 'なし'
+    });
+    if (evId && rowIdx) {
+      ensureCalHeader_();
+      sheet_(SHEET_REQ).getRange(rowIdx, COL['カレンダーの予定ID'] + 1, 1, 1).setValues([[evId]]);
+    }
+  } catch (e0) { console.error('calendar add failed', id, e0); }
   try { mailClinic_(info); } catch (e1) { console.error('clinic mail failed', id, e1); }
   if (f.email) { try { mailOwner_(info); } catch (e2) { console.error('owner mail failed', id, e2); } }
   return { ok: true, id: id };
@@ -467,6 +502,294 @@ function mailOwner_(x) {
   MailApp.sendEmail({ to: f.email, subject: '【' + x.conf.clinicName + '】Web予約を受け付けました（受付番号 ' + x.id + '）', body: body, name: x.conf.clinicName });
 }
 
+// ===================== Googleカレンダーとの連携 =====================
+
+/** 連携するカレンダー。設定で切ってある時・開けない時は null（予約は、表だけで今までどおり動く） */
+function calendar_(conf) {
+  if (!conf || !conf.calOn) return null;
+  try {
+    return conf.calId ? CalendarApp.getCalendarById(conf.calId) : CalendarApp.getDefaultCalendar();
+  } catch (e) {
+    console.error('calendar open failed', e);
+    return null;
+  }
+}
+
+/** 終日の予定の日付（スクリプトの時間帯で読む） */
+function adstr_(date) {
+  var tz = TZ;
+  try { tz = Session.getScriptTimeZone() || TZ; } catch (e) { tz = TZ; }
+  return Utilities.formatDate(date, tz, 'yyyy-MM-dd');
+}
+
+/** 'yyyy-MM-dd' を、終日の予定に使う日付にする */
+function dateObj_(d) {
+  var p = d.split('-');
+  return new Date(+p[0], +p[1] - 1, +p[2]);
+}
+
+function allSlots_() { return CFG.slots.AM.concat(CFG.slots.PM); }
+function mins_(hhmm) { var p = hhmm.split(':'); return (+p[0]) * 60 + (+p[1]); }
+
+/** 全角の数字と「：」を半角にする */
+function halfDigits_(s) {
+  return String(s || '').replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/：/g, ':');
+}
+
+/**
+ * 題名の頭の時刻を読む。返す値は {a: 開始の分, b: 終了の分}。読めなければ null。
+ * 例：「10:00🐩…」「10:15…」「15:30〜16:00…」「16時…」「9時半…」
+ */
+function titleTime_(title) {
+  var t = halfDigits_(title).replace(/^\s+/, '');
+  var m = t.match(/^(\d{1,2}):(\d{2})(?:\s*[〜~\-－–—]\s*(\d{1,2}):(\d{2}))?/);
+  if (m) {
+    var a = (+m[1]) * 60 + (+m[2]);
+    if (+m[1] > 23 || +m[2] > 59) return null;
+    var b = m[3] !== undefined ? (+m[3]) * 60 + (+m[4]) : a + 1;
+    return { a: a, b: b > a ? b : a + 1 };
+  }
+  m = t.match(/^(\d{1,2})時(半|(\d{1,2})分)?/);
+  if (m && +m[1] <= 23) {
+    var a2 = (+m[1]) * 60 + (m[2] === '半' ? 30 : (m[3] ? +m[3] : 0));
+    return { a: a2, b: a2 + 1 };
+  }
+  return null;
+}
+
+/**
+ * カレンダーから、うまっている枠の数（used）と、休診の日（off: 'ALL'｜'AM'｜'PM'）を読む。
+ * 題名・電話番号は持ち出さない。読めない時は空を返す（予約は今までどおり動く）。
+ */
+function calBusy_(conf, from, to, fresh) {
+  var empty = { used: {}, off: {} };
+  if (!conf || !conf.calOn) return empty;
+  var cache = CacheService.getScriptCache();
+  var key = 'calbusy_' + from + '_' + to + '_' + (conf.calId || '');
+  if (!fresh) {
+    try { var hit = cache.get(key); if (hit) return JSON.parse(hit); } catch (e0) { /* 読めなければ、取り直す */ }
+  }
+  var out = { used: {}, off: {} };
+  try {
+    var cal = calendar_(conf);
+    if (!cal) return empty;
+    var slots = allSlots_();
+    var evs = cal.getEvents(new Date(from + 'T00:00:00+09:00'), new Date(addDays_(to, 1) + 'T00:00:00+09:00'));
+    evs.forEach(function (ev) {
+      if (ev.getTag(CAL_TAG)) return;                       // Web予約が作った予定は、表の側で数えている
+      var title = halfDigits_(ev.getTitle() || '');
+      if (title.indexOf('【Web') >= 0) return;
+      var allDay = ev.isAllDayEvent();
+      var d0, d1;
+      if (allDay) {
+        d0 = adstr_(ev.getAllDayStartDate());
+        d1 = addDays_(adstr_(ev.getAllDayEndDate()), -1);
+        if (d1 < d0) d1 = d0;
+      } else {
+        d0 = dstr_(ev.getStartTime());
+        d1 = d0;
+      }
+      if (title.indexOf('休診') >= 0) {
+        var am = title.indexOf('午前') >= 0, pm = title.indexOf('午後') >= 0;
+        var half = am && !pm ? 'AM' : (pm && !am ? 'PM' : 'ALL');
+        eachDay_(d0, d1, from, to, function (d) {
+          var cur = out.off[d];
+          out.off[d] = (!cur || cur === half) ? half : 'ALL';
+        });
+        return;
+      }
+      var span = null;
+      if (allDay) {
+        span = titleTime_(title);
+      } else {
+        var a = mins_(Utilities.formatDate(ev.getStartTime(), TZ, 'HH:mm'));
+        var endDay = dstr_(ev.getEndTime());
+        var b = endDay > d0 ? 24 * 60 : mins_(Utilities.formatDate(ev.getEndTime(), TZ, 'HH:mm'));
+        span = { a: a, b: b > a ? b : a + 1 };
+      }
+      if (!span || d0 < from || d0 > to) return;
+      slots.forEach(function (s) {
+        var sa = mins_(s);
+        if (span.a < sa + 30 && span.b > sa) {
+          var k = d0 + ' ' + s;
+          out.used[k] = (out.used[k] || 0) + 1;
+        }
+      });
+    });
+  } catch (err) {
+    console.error('calendar read failed', err);
+    return empty;
+  }
+  try { cache.put(key, JSON.stringify(out), 120); } catch (e1) { /* 大きすぎる時は、ためない */ }
+  return out;
+}
+
+/** 表の件数に、カレンダーの件数を足す */
+function mergeUsed_(a, b) {
+  var out = {};
+  Object.keys(a || {}).forEach(function (k) { out[k] = a[k]; });
+  Object.keys(b || {}).forEach(function (k) { out[k] = (out[k] || 0) + b[k]; });
+  return out;
+}
+
+/** カレンダーの「休診」を、日の区分に重ねる */
+function applyCalOff_(map, off) {
+  Object.keys(off || {}).forEach(function (d) {
+    var cur = map[d];
+    if (off[d] === 'ALL') {
+      map[d] = { t: '休診日', m: cur ? cur.m : '', n: (cur && cur.n) || 'お休み' };
+      return;
+    }
+    if (!cur) return;
+    cur.t = dropHalf_(cur.t, off[d]);
+    cur.n = cur.n || (off[d] === 'AM' ? '午前はお休み' : '午後はお休み');
+  });
+  return map;
+}
+
+/** カレンダーに出す題名。病院の書き方（時刻・絵文字・【初】・お名前）にそろえる */
+function calTitle_(x) {
+  var sp = String(x.species || '');
+  var emoji = '🐾';
+  Object.keys(CAL_EMOJI).forEach(function (k) { if (sp.indexOf(k) === 0) emoji = CAL_EMOJI[k]; });
+  return x.t + emoji + (x.state === '確定' ? '【Web】' : '【Web仮】') + (x.visit === '初めて' ? '【初】' : '') +
+    x.owner + '様 ' + x.petName + '　' + x.menu;
+}
+
+function calDesc_(x) {
+  var url = '';
+  try { url = SpreadsheetApp.getActiveSpreadsheet().getUrl(); } catch (e) { url = ''; }
+  return [
+    'Web予約（' + (x.state === '確定' ? '確定' : '仮予約。確定のご連絡がまだです') + '）',
+    '受付番号：' + x.id,
+    '内容：' + x.menu,
+    '第2希望：' + (x.c2 || 'なし'),
+    'お名前：' + x.owner + (x.kana ? '（' + x.kana + '）' : ''),
+    '電話番号：' + x.tel,
+    'メール：' + (x.email || 'なし'),
+    '動物：' + x.species + '・' + x.petName + '　年齢：' + (x.age || '－') + '　体重：' + (x.weight || '－'),
+    '症状・ご相談：' + (x.note || 'なし'),
+    '',
+    '予約の表：' + url
+  ].join('\n');
+}
+
+/** 予定を1つ作って、予定のIDを返す。連携を切ってある時は '' */
+function calAdd_(conf, x) {
+  var cal = calendar_(conf);
+  if (!cal) return '';
+  var ev = cal.createAllDayEvent(calTitle_(x), dateObj_(x.d), { description: calDesc_(x) });
+  ev.setTag(CAL_TAG, x.id);
+  return ev.getId();
+}
+
+/** 予約の表の見出しに「カレンダーの予定ID」が無ければ足す */
+function ensureCalHeader_() {
+  var sh = sheet_(SHEET_REQ);
+  if (!sh || sh.getLastRow() < 1) return;
+  var col = COL['カレンダーの予定ID'] + 1;
+  var cell = sh.getRange(1, col, 1, 1);
+  if (String(cell.getValues()[0][0] || '') === '') cell.setValues([['カレンダーの予定ID']]);
+}
+
+/**
+ * 予約の表 → カレンダー。今日より先の申し込みについて、
+ *   予定がまだ無ければ作る／確定なら【Web】にして確定日時へ動かす／キャンセルなら予定を消す。
+ * 返す値は、手を入れた件数（連携できない時は -1）。
+ */
+function syncCalendar_() {
+  var conf = readConf_();
+  var cal = calendar_(conf);
+  if (!cal) return -1;
+  var sh = sheet_(SHEET_REQ);
+  if (!sh || sh.getLastRow() < 2) return 0;
+  ensureCalHeader_();
+  var today = today_();
+  var idCol = COL['カレンダーの予定ID'];
+  var vals = sh.getRange(2, 1, sh.getLastRow() - 1, REQ_HEADERS.length).getValues();
+  var changed = 0;
+  vals.forEach(function (r, i) {
+    var id = String(r[COL['受付番号']] || '').trim();
+    if (!id) return;
+    var state = String(r[COL['状態']] || '').trim();
+    var evId = String(r[idCol] || '').trim();
+    var d = dstr_(r[COL['確定日']]), t = tstr_(r[COL['確定時刻']]);
+    if (!d || !t) { d = dstr_(r[COL['第1希望日']]); t = tstr_(r[COL['第1希望時刻']]); }
+    if (!d || !t || d < today) return;
+    var cell = sh.getRange(i + 2, idCol + 1, 1, 1);
+    try {
+      var ev = evId ? cal.getEventById(evId) : null;
+      if (state === 'キャンセル') {
+        if (ev) ev.deleteEvent();
+        if (evId) { cell.setValues([['']]); changed++; }
+        return;
+      }
+      var x = {
+        id: id, d: d, t: t, state: state, visit: String(r[COL['当院のご利用']] || ''), owner: String(r[COL['お名前']] || '').replace(/^'/, ''),
+        kana: String(r[COL['ふりがな']] || ''), tel: String(r[COL['電話番号']] || '').replace(/^'/, ''), email: String(r[COL['メール']] || ''),
+        species: String(r[COL['動物の種類']] || ''), petName: String(r[COL['動物のお名前']] || '').replace(/^'/, ''),
+        age: String(r[COL['年齢']] || ''), weight: String(r[COL['体重']] || ''), note: String(r[COL['症状・ご相談']] || '').replace(/^'/, ''),
+        menu: String(r[COL['内容']] || ''),
+        c2: (dstr_(r[COL['第2希望日']]) && tstr_(r[COL['第2希望時刻']])) ? slotText_({ d: dstr_(r[COL['第2希望日']]), t: tstr_(r[COL['第2希望時刻']]) }) : 'なし'
+      };
+      if (!evId) {
+        cell.setValues([[calAdd_(conf, x)]]);
+        changed++;
+        return;
+      }
+      if (!ev) return;   // スタッフがカレンダーで消した予定は、作り直さない
+      var touched = false;
+      // 題名は、スタッフの書き足しを残す。頭の時刻と【Web仮】/【Web】だけを直す
+      var cur = ev.getTitle() || '';
+      var mark = state === '確定' ? '【Web】' : '【Web仮】';
+      var next = cur.replace(/^\s*\d{1,2}[:：]\d{2}/, t).replace(/【Web仮?】/, mark);
+      if (next !== cur) { ev.setTitle(next); touched = true; }
+      if (adstr_(ev.getAllDayStartDate()) !== d) { ev.setAllDayDate(dateObj_(d)); touched = true; }
+      if (touched) changed++;
+    } catch (err) {
+      console.error('calendar sync failed', id, err);
+    }
+  });
+  return changed;
+}
+
+/** メニュー：予約の表をカレンダーへ反映する */
+function syncCalendar() {
+  var n = syncCalendar_();
+  var msg = n < 0 ? 'カレンダーを開けませんでした。設定の「カレンダー連携」と「カレンダーID」を確かめてください。'
+    : 'カレンダーへ反映しました（' + n + ' 件）。';
+  SpreadsheetApp.getActiveSpreadsheet().toast(msg, 'Web予約', 6);
+}
+
+/** 表を書きかえた時に呼ばれる（「カレンダー連携を始める」で登録される）。状態・確定日・確定時刻の列だけ見る */
+function onEditSync(e) {
+  try {
+    if (!e || !e.range) return;
+    if (e.range.getSheet().getName() !== SHEET_REQ) return;
+    var c0 = e.range.getColumn(), c1 = c0 + e.range.getNumColumns() - 1;
+    var watch = [COL['状態'] + 1, COL['確定日'] + 1, COL['確定時刻'] + 1];
+    if (!watch.some(function (c) { return c >= c0 && c <= c1; })) return;
+    syncCalendar_();
+  } catch (err) {
+    console.error('onEditSync failed', err);
+  }
+}
+
+/** メニュー：カレンダー連携を始める（初回に1回）。許可を求め、表の書きかえで自動に反映するようにする */
+function enableCalendarSync() {
+  setup();
+  var conf = readConf_();
+  var cal = calendar_(conf);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!cal) { ss.toast('カレンダーを開けませんでした。設定の「カレンダー連携」と「カレンダーID」を確かめてください。', 'Web予約', 8); return; }
+  ScriptApp.getProjectTriggers().forEach(function (tr) {
+    if (tr.getHandlerFunction() === 'onEditSync') ScriptApp.deleteTrigger(tr);
+  });
+  ScriptApp.newTrigger('onEditSync').forSpreadsheet(ss).onEdit().create();
+  var n = syncCalendar_();
+  ss.toast('カレンダー「' + cal.getName() + '」と連携しました（反映 ' + Math.max(0, n) + ' 件）。', 'Web予約', 8);
+}
+
 // ===================== 設定・道具 =====================
 
 function readConf_() {
@@ -487,7 +810,9 @@ function readConf_() {
     windowDays: win >= 7 && win <= 90 ? win : DEFAULTS['受付する日数'],
     clinicName: String(conf['病院名']).trim() || DEFAULTS['病院名'],
     tel: String(conf['電話番号']).trim() || DEFAULTS['電話番号'],
-    holidaysClosed: !/^(いいえ|しない|no|false|0)$/i.test(String(conf['祝日は休診']).trim())
+    holidaysClosed: !/^(いいえ|しない|no|false|0)$/i.test(String(conf['祝日は休診']).trim()),
+    calOn: !/^(いいえ|しない|no|false|0)$/i.test(String(conf['カレンダー連携']).trim()),
+    calId: String(conf['カレンダーID'] == null ? '' : conf['カレンダーID']).trim()
   };
 }
 
@@ -536,6 +861,9 @@ function onOpen() {
     .addItem('来月の日付を「診療日」に入れる', 'addNextMonth')
     .addItem('今月の日付を「診療日」に入れる', 'addThisMonth')
     .addSeparator()
+    .addItem('カレンダー連携を始める（初回に1回）', 'enableCalendarSync')
+    .addItem('予約の表をカレンダーへ反映する', 'syncCalendar')
+    .addSeparator()
     .addItem('表を整える（初回・崩れた時）', 'setup')
     .addToUi();
 }
@@ -570,6 +898,7 @@ function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var req = ss.getSheetByName(SHEET_REQ) || ss.insertSheet(SHEET_REQ);
   if (req.getLastRow() === 0) req.appendRow(REQ_HEADERS);
+  ensureCalHeader_();
   req.setFrozenRows(1);
   req.getRange(1, 1, 1, REQ_HEADERS.length).setFontWeight('bold').setBackground('#EAF3FA');
   req.getRange(2, 1, 1000, REQ_HEADERS.length).setNumberFormat('@');
@@ -598,5 +927,6 @@ function setup() {
   var haveKeys = {};
   if (conf.getLastRow() >= 1) conf.getRange(1, 1, conf.getLastRow(), 1).getValues().forEach(function (r) { haveKeys[String(r[0]).trim()] = 1; });
   Object.keys(DEFAULTS).forEach(function (k) { if (!haveKeys[k]) conf.appendRow([k, DEFAULTS[k]]); });
+  // 「カレンダーID」は空のままで、自分のメインのカレンダーを使う
   conf.getRange(1, 1, conf.getLastRow(), 1).setFontWeight('bold');
 }

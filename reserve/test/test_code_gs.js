@@ -17,6 +17,10 @@ function fmt(date, tz, pattern) {
     .replace('MM', parts.month).replace('dd', parts.day).replace('HH', hh).replace('mm', parts.minute).replace(':ss', ':00');
 }
 
+function localYmd(date) {
+  return date.getFullYear() + '-' + ('0' + (date.getMonth() + 1)).slice(-2) + '-' + ('0' + date.getDate()).slice(-2);
+}
+
 function makeEnv() {
   const sheets = {};
   function Sheet(name) {
@@ -57,6 +61,41 @@ function makeEnv() {
   };
   const mails = [];
   const cacheStore = {};
+  // 模擬のカレンダー
+  const cal = { events: [], broken: false, name: 'clinic@example.com', triggers: [] };
+  let evSeq = 0;
+  function Ev(o) { Object.assign(this, { id: 'ev' + (++evSeq) + '@google.com', tags: {}, deleted: false }, o); }
+  Ev.prototype.getTag = function (k) { return this.tags[k] || null; };
+  Ev.prototype.setTag = function (k, v) { this.tags[k] = v; return this; };
+  Ev.prototype.getTitle = function () { return this.title; };
+  Ev.prototype.setTitle = function (v) { this.title = v; return this; };
+  Ev.prototype.isAllDayEvent = function () { return !!this.allDay; };
+  Ev.prototype.getAllDayStartDate = function () { return new Date(this.d0 + 'T00:00:00+09:00'); };
+  Ev.prototype.getAllDayEndDate = function () { return new Date(addDays(this.d1 || this.d0, 1) + 'T00:00:00+09:00'); };
+  Ev.prototype.setAllDayDate = function (date) { this.d0 = localYmd(date); this.d1 = this.d0; return this; };
+  Ev.prototype.getStartTime = function () { return this.start; };
+  Ev.prototype.getEndTime = function () { return this.end; };
+  Ev.prototype.getId = function () { return this.id; };
+  Ev.prototype.deleteEvent = function () { this.deleted = true; };
+  const calObj = {
+    getName: () => cal.name,
+    getEvents: (a, b) => {
+      if (cal.broken) throw new Error('calendar down');
+      return cal.events.filter((e) => !e.deleted && (e.allDay
+        ? new Date(e.d0 + 'T00:00:00+09:00') < b && new Date(addDays(e.d1 || e.d0, 1) + 'T00:00:00+09:00') > a
+        : e.start < b && e.end > a));
+    },
+    createAllDayEvent: (title, date, opt) => {
+      if (cal.broken) throw new Error('calendar down');
+      const d = localYmd(date);
+      const ev = new Ev({ title, allDay: true, d0: d, d1: d, description: (opt || {}).description || '' });
+      cal.events.push(ev); return ev;
+    },
+    getEventById: (id) => cal.events.find((e) => e.id === id && !e.deleted) || null
+  };
+  cal.add = (o) => { const ev = new Ev(o); cal.events.push(ev); return ev; };
+  cal.allDay = (d, title, d1) => cal.add({ title, allDay: true, d0: d, d1: d1 || d });
+  cal.timed = (d, from, to, title) => cal.add({ title, allDay: false, start: new Date(d + 'T' + from + ':00+09:00'), end: new Date(d + 'T' + to + ':00+09:00') });
   const ctx = {
     console: { error() {}, log() {} },
     SpreadsheetApp: {
@@ -65,15 +104,25 @@ function makeEnv() {
       getUi: () => ({ createMenu: () => { const m = { addItem: () => m, addSeparator: () => m, addToUi: () => m }; return m; } })
     },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
-    CacheService: { getScriptCache: () => ({ get: (k) => (k in cacheStore ? cacheStore[k] : null), put: (k, v) => { cacheStore[k] = v; } }) },
+    CacheService: { getScriptCache: () => ({ get: (k) => (k in cacheStore ? cacheStore[k] : null), put: (k, v) => { cacheStore[k] = v; }, remove: (k) => { delete cacheStore[k]; } }) },
     MailApp: { sendEmail: (o) => mails.push(o) },
+    CalendarApp: {
+      getDefaultCalendar: () => { if (cal.broken) throw new Error('calendar down'); return calObj; },
+      getCalendarById: (id) => { cal.askedId = id; return calObj; }
+    },
+    Session: { getScriptTimeZone: () => 'Asia/Tokyo' },
+    ScriptApp: {
+      getProjectTriggers: () => cal.triggers.slice(),
+      deleteTrigger: (tr) => { cal.triggers = cal.triggers.filter((x) => x !== tr); },
+      newTrigger: (fn) => { const b = { forSpreadsheet: () => b, onEdit: () => b, create: () => { const tr = { getHandlerFunction: () => fn }; cal.triggers.push(tr); return tr; } }; return b; }
+    },
     Utilities: { formatDate: fmt, getUuid: () => '12345678-aaaa-bbbb-cccc-1234567890ab' },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (s) => ({ content: s, setMimeType() { return this; } }) }
   };
   vm.createContext(ctx);
   vm.runInContext(SRC, ctx, { filename: 'Code.gs' });
   ctx.setup();
-  return { ctx, sheets, mails };
+  return { ctx, sheets, mails, cal, cacheStore };
 }
 
 function jstToday() { return fmt(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd'); }
@@ -377,6 +426,152 @@ test('来月の日付を入れる時、日曜と祝日に「休診日」を仮�
       assert.strictEqual(r[1], sunday ? '休診日' : '', r[0]);
     }
   });
+});
+
+// ===================== Googleカレンダーとの連携 =====================
+
+test('カレンダー：題名の頭の時刻を枠に数える（10:15 は 10:00 の枠・範囲・「16時」）。題名や電話番号は返さない', () => {
+  const env = freshEnv();
+  env.cal.allDay(d1, '10:00🐩【初】山田様　口臭6歳　090-0000-1111');
+  env.cal.allDay(d1, '10:15🐈‍⬛佐藤　♂陰部から出血');
+  env.cal.allDay(d1, '１１：００🐩鈴木ポチ　水下痢');
+  env.cal.allDay(d1, '15:30〜16:00業者さん見積もり');
+  env.cal.allDay(d1, '14時半 業者さん');
+  env.cal.allDay(d1, '16時ミーティング');          // 枠の外
+  const a = get(env);
+  assert.strictEqual(a.used[d1 + ' 10:00'], 2);
+  assert.strictEqual(a.used[d1 + ' 11:00'], 1);
+  assert.strictEqual(a.used[d1 + ' 15:30'], 1);
+  assert.strictEqual(a.used[d1 + ' 14:30'], 1);
+  assert.ok(!a.used[d1 + ' 15:00'] && !a.used[d1 + ' 10:30']);
+  const txt = JSON.stringify(a);
+  assert.ok(!txt.includes('山田') && !txt.includes('0000-1111') && !txt.includes('佐藤') && !txt.includes('業者'), 'カレンダーの中身が外に出ている');
+});
+
+test('カレンダー：時刻の無い予定・スタッフの休み・何日も続く予定は数えない', () => {
+  const env = freshEnv();
+  env.cal.allDay(d1, '田中さん手術');
+  env.cal.allDay(d1, 'スタッフ休み');
+  env.cal.allDay(d1, '午後 高橋くん抜歯1、歯石1');
+  env.cal.allDay(addDays(d1, -1), '渡辺モモ ホテル8:30-14:00', addDays(d1, 10));
+  const a = get(env);
+  assert.deepStrictEqual(a.used, {});
+  assert.strictEqual(a.days.find((x) => x.d === d1).t, '診療日');
+});
+
+test('カレンダー：時刻つきの予定は、重なる枠を1件ずつ数える', () => {
+  const env = freshEnv();
+  env.cal.timed(d1, '14:00', '15:00', '打ち合わせ');
+  env.cal.timed(d1, '11:40', '12:30', '来客');
+  const a = get(env);
+  assert.strictEqual(a.used[d1 + ' 14:00'], 1);
+  assert.strictEqual(a.used[d1 + ' 14:30'], 1);
+  assert.ok(!a.used[d1 + ' 15:00']);
+  assert.strictEqual(a.used[d1 + ' 11:30'], 1);
+});
+
+test('カレンダー：「休診」の予定の日は受けない。「午後休診」は午後だけ', () => {
+  const env = freshEnv();
+  env.cal.allDay(d1, '臨時休診（学会）');
+  env.cal.allDay(dNurse, '午後休診');
+  const a = get(env);
+  const x = a.days.find((y) => y.d === d1);
+  assert.strictEqual(x.t, '休診日');
+  assert.ok(x.n);
+  assert.strictEqual(a.days.find((y) => y.d === dNurse).t, '看護師（午前）');
+  assert.strictEqual(post(env, baseBody(d1)).code, 'closed');
+  assert.strictEqual(post(env, baseBody(dNurse, { menu: 'nail', c1: { d: dNurse, t: '14:00' } })).code, 'closed');
+  assert.ok(post(env, baseBody(dNurse, { menu: 'nail', c1: { d: dNurse, t: '10:00' } })).ok);
+});
+
+test('カレンダーで枠がうまっていたら、申し込みは「満員」で返す', () => {
+  const env = freshEnv();
+  env.cal.allDay(d1, '10:00🐩中村タロ 皮下点滴');
+  env.cal.allDay(d1, '10:15🐩小林ハナ　再診');
+  const r = post(env, baseBody(d1));
+  assert.strictEqual(r.code, 'full');
+  assert.ok(post(env, baseBody(d1, { c1: { d: d1, t: '10:30' } })).ok);
+});
+
+test('申し込みが入ると、カレンダーに【Web仮】の予定ができる。二重には数えない', () => {
+  const env = freshEnv();
+  const r = post(env, baseBody(d1, { c2: { d: d1, t: '11:00' } }));
+  assert.ok(r.ok);
+  assert.strictEqual(env.cal.events.length, 1);
+  const ev = env.cal.events[0];
+  assert.strictEqual(ev.title, '10:00🐩【Web仮】【初】南相馬 花子様 ココ　一般診療・体調の相談');
+  assert.strictEqual(ev.d0, d1);
+  assert.ok(ev.allDay);
+  assert.strictEqual(ev.tags.webRsv, r.id);
+  assert.ok(ev.description.includes('090-1234-5678') && ev.description.includes(r.id) && ev.description.includes('11:00'));
+  const row = env.sheets['予約'].rows[1];
+  assert.strictEqual(row[23], ev.id);
+  assert.strictEqual(env.sheets['予約'].rows[0][23], 'カレンダーの予定ID');
+  const a = get(env);
+  assert.strictEqual(a.used[d1 + ' 10:00'], 1, '表とカレンダーで二重に数えている');
+  assert.ok(!JSON.stringify(a).includes('花子'));
+});
+
+test('表で「確定」にすると【Web】になり確定日時へ動く。「キャンセル」にすると予定が消える', () => {
+  const env = freshEnv();
+  const r1 = post(env, baseBody(d1, { tel: '090-0000-0001' }));
+  const r2 = post(env, baseBody(d1, { tel: '090-0000-0002', c1: { d: d1, t: '11:00' }, species: '猫', visit: '2回目以降' }));
+  assert.ok(r1.ok && r2.ok);
+  const rows = env.sheets['予約'].rows;
+  env.cal.events[0].title = env.cal.events[0].title + '　※保険証あり';   // スタッフの書き足し
+  rows[1][2] = '確定'; rows[1][8] = dAm; rows[1][9] = '11:30';
+  rows[2][2] = 'キャンセル';
+  env.ctx.onEditSync({ range: { getSheet: () => ({ getName: () => '予約' }), getColumn: () => 3, getNumColumns: () => 1 } });
+  const ev1 = env.cal.events[0], ev2 = env.cal.events[1];
+  assert.strictEqual(ev1.title, '11:30🐩【Web】【初】南相馬 花子様 ココ　一般診療・体調の相談　※保険証あり');
+  assert.strictEqual(ev1.d0, dAm);
+  assert.ok(ev2.deleted);
+  assert.strictEqual(rows[2][23], '');
+  // 関係のない列の書きかえでは動かない／もう一度動かしても変わらない
+  assert.strictEqual(env.ctx.syncCalendar_(), 0);
+});
+
+test('「カレンダー連携を始める」で、予定の無い申し込みに予定を作り、自動反映を登録する（何度押しても1つ）', () => {
+  const env = freshEnv();
+  env.cal.broken = true;
+  const r = post(env, baseBody(d1));
+  assert.ok(r.ok, 'カレンダーが落ちていても、申し込みは受け付ける');
+  assert.strictEqual(env.cal.events.length, 0);
+  assert.strictEqual(env.mails.length, 2);
+  env.cal.broken = false;
+  env.ctx.enableCalendarSync();
+  env.ctx.enableCalendarSync();
+  assert.strictEqual(env.cal.triggers.length, 1);
+  assert.strictEqual(env.cal.events.length, 1);
+  assert.strictEqual(env.sheets['予約'].rows[1][23], env.cal.events[0].id);
+});
+
+test('カレンダーを読めない時も、空き状況は今までどおり返す', () => {
+  const env = freshEnv();
+  env.cal.broken = true;
+  const a = get(env);
+  assert.ok(a.ok);
+  assert.ok(a.days.find((x) => x.d === d1));
+});
+
+test('設定で「カレンダー連携」を「いいえ」にすると、読みも書きもしない', () => {
+  const env = freshEnv();
+  env.sheets['設定'].rows.forEach((r) => { if (r[0] === 'カレンダー連携') r[1] = 'いいえ'; });
+  env.cal.allDay(d1, '10:00🐩中村タロ');
+  env.cal.allDay(d1, '臨時休診');
+  const a = get(env);
+  assert.deepStrictEqual(a.used, {});
+  assert.strictEqual(a.days.find((x) => x.d === d1).t, '診療日');
+  assert.ok(post(env, baseBody(d1)).ok);
+  assert.strictEqual(env.cal.events.length, 2);
+});
+
+test('カレンダーの読みは2分ためる。申し込みの時は読み直す', () => {
+  const env = freshEnv();
+  get(env);
+  env.cal.allDay(d1, '10:00A'); env.cal.allDay(d1, '10:20B');
+  assert.ok(!get(env).used[d1 + ' 10:00'], 'ためた結果を使う');
+  assert.strictEqual(post(env, baseBody(d1)).code, 'full', '申し込みの時は読み直す');
 });
 
 console.log('\n' + passed + ' tests passed');
