@@ -195,6 +195,7 @@ details.multi[open] summary::after{content:'－'}
       for (var i = 0; i < r.days.length; i++) if (r.days[i].t && r.days[i].t !== '休診日') { SEL = r.days[i].d; break; }   // はじめは、いちばん近い受付日
     }
     $('login').hidden = true; $('app').hidden = false; $('reload').hidden = false;
+    $('forget').hidden = !!r.open;   // 合言葉なしの時は「合言葉を消す」を出さない
     $('sub').textContent = (r.name || '南相馬アニマルクリニック') + '・' + r.at + ' 時点';
     render();
     if (r.note && !quiet) toast(r.note);
@@ -331,7 +332,7 @@ details.multi[open] summary::after{content:'－'}
   $('key').addEventListener('keydown', function (e) { if (e.key === 'Enter') enter(); });
 
   KEY = stored();
-  if (KEY) load(); else showLogin('');
+  load();   // 合言葉なしの設定なら、そのまま開く。要る時は、入力の画面になる
 })();
 </script>
 </body>

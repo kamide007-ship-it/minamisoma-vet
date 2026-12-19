@@ -930,15 +930,22 @@ function ensureStaffKey_(confSheet) {
   }
 }
 
+/** 設定の「スタッフ用の合言葉」が「なし」なら、合言葉なしで開く（住所を知っている人は誰でも使える） */
+function isOpenStaffKey_(v) {
+  return /^(なし|無し|ナシ|none|off)$/i.test(String(v == null ? '' : v).trim());
+}
+
 /** 合言葉の確かめ。まちがいが10分に20回を超えたら、10分のあいだ開けない */
 function staffAuth_(conf, key) {
   var cache = CacheService.getScriptCache();
   var fails = Number(cache.get('staff_fail') || 0);
   if (fails >= 20) return 'locked';
   var want = String(conf.staffKey || '');
+  if (isOpenStaffKey_(want)) return 'ok';   // 設定で「なし」にした時は、合言葉なしで開く
   if (want.length < 6) return 'unset';
   var got = String(key == null ? '' : key).trim();
   if (got && got.toUpperCase() === want.toUpperCase()) return 'ok';
+  if (!got) return 'bad';   // 何も入れずに開いただけの時は、まちがいに数えない
   cache.put('staff_fail', String(fails + 1), 600);
   return 'bad';
 }
@@ -955,6 +962,7 @@ function staffApi_(b) {
   if (b.action === 'staff_set') note = staffSet_(conf, b);
   var view = staffView_(conf);
   if (note) view.note = note;
+  if (isOpenStaffKey_(conf.staffKey)) view.open = true;
   return view;
 }
 
@@ -1265,6 +1273,7 @@ var STAFF_HTML = [
   '      for (var i = 0; i < r.days.length; i++) if (r.days[i].t && r.days[i].t !== \'休診日\') { SEL = r.days[i].d; break; }   // はじめは、いちばん近い受付日',
   '    }',
   '    $(\'login\').hidden = true; $(\'app\').hidden = false; $(\'reload\').hidden = false;',
+  '    $(\'forget\').hidden = !!r.open;   // 合言葉なしの時は「合言葉を消す」を出さない',
   '    $(\'sub\').textContent = (r.name || \'南相馬アニマルクリニック\') + \'・\' + r.at + \' 時点\';',
   '    render();',
   '    if (r.note && !quiet) toast(r.note);',
@@ -1401,7 +1410,7 @@ var STAFF_HTML = [
   '  $(\'key\').addEventListener(\'keydown\', function (e) { if (e.key === \'Enter\') enter(); });',
   '',
   '  KEY = stored();',
-  '  if (KEY) load(); else showLogin(\'\');',
+  '  load();   // 合言葉なしの設定なら、そのまま開く。要る時は、入力の画面になる',
   '})();',
   '</script>',
   '</body>',

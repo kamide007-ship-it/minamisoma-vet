@@ -734,6 +734,21 @@ test('「枠の開け閉め」の表を手で直してもよい（日付の書�
   assert.strictEqual(rows[1][3], 'オペ');
 });
 
+test('管理画面：設定の合言葉を「なし」にすると、合言葉なしで開いて枠を変えられる。戻すと、また要る', () => {
+  const env = freshEnv();
+  const row = env.sheets['設定'].rows.find((r) => r[0] === 'スタッフ用の合言葉');
+  const key = row[1];
+  row[1] = 'なし';
+  const v = staff(env, { action: 'staff_get' }, '');
+  assert.ok(v.ok && v.open, '合言葉なしで開く');
+  const d1 = v.days.find((d) => d.t === '診療日').d;
+  assert.ok(staff(env, { action: 'staff_set', changes: [{ d: d1, t: '10:00', to: 'x' }] }, '').ok, '合言葉なしで閉じられる');
+  env.ctx.setup();
+  assert.strictEqual(row[1], 'なし', '表を整えても「なし」は書きかえない');
+  row[1] = key;
+  assert.strictEqual(staff(env, { action: 'staff_get' }, '').code, 'auth', '合言葉を戻すと、また要る');
+});
+
 test('管理画面のページ：?page=staff でHTMLを返す。中身は staff.html と同じで、合言葉は入っていない', () => {
   const env = freshEnv();
   const out = env.ctx.doGet({ parameter: { page: 'staff' } });
