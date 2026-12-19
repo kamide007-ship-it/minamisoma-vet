@@ -836,6 +836,15 @@ function enableCalendarSync() {
   ss.toast('カレンダー「' + cal.getName() + '」と連携しました（反映 ' + Math.max(0, n) + ' 件）。', 'Web予約', 8);
 }
 
+/**
+ * カレンダーの許可だけを付け直す（前の許可でカレンダーの印が外れた時に使う）。
+ * 実行すると、足りない許可だけを求める画面が出る。許可のあと、カレンダー連携を有効にする。
+ */
+function grantCalendarPermission() {
+  ScriptApp.requireScopes(ScriptApp.AuthMode.FULL, ['https://www.googleapis.com/auth/calendar']);
+  enableCalendarSync();
+}
+
 // ===================== 枠の開け閉め（スタッフが手で閉じた枠・空けた枠） =====================
 
 /**
