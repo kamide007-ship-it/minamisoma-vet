@@ -115,7 +115,7 @@ function doPost(e) {
     var raw = (e && e.postData && e.postData.contents) || '';
     if (raw.length > 20000) return json_({ ok: false, code: 'invalid', message: '内容が長すぎます。' });
     var body = JSON.parse(raw || '{}');
-    if (body && (body.action === 'staff_get' || body.action === 'staff_set')) return json_(staffApi_(body));
+    if (body && /^staff_(get|set|month|month_set)$/.test(String(body.action))) return json_(staffApi_(body));
     return json_(submit_(body));
   } catch (err) {
     return json_(fail_(err));
@@ -958,6 +958,12 @@ function staffApi_(b) {
   if (auth === 'locked') return { ok: false, code: 'locked', message: '合言葉のまちがいが続いたため、10分ほど開けません。' };
   if (auth === 'unset') return { ok: false, code: 'unset', message: '合言葉がまだ決まっていません。予約の表のメニュー「Web予約 → 表を整える」を押すと、設定の表に入ります。' };
   if (auth !== 'ok') return { ok: false, code: 'auth', message: '合言葉がちがいます。' };
+  if (b.action === 'staff_month' || b.action === 'staff_month_set') {
+    var mnote = b.action === 'staff_month_set' ? staffMonthSet_(b) : '';
+    var mv = staffMonth_(b.ym);
+    if (mnote) mv.note = mnote;
+    return mv;
+  }
   var note = '';
   if (b.action === 'staff_set') note = staffSet_(conf, b);
   var view = staffView_(conf);
@@ -1055,6 +1061,77 @@ function staffSet_(conf, b) {
   }
   if (!list.length) return '';
   return done + ' 枠を変えました。' + (skipped ? '（休診などで受け付けていない ' + skipped + ' 枠は、そのままです）' : '');
+}
+
+// ===================== 月の診療予定（管理画面から入れる）
+/** 管理画面で選べる月。今月から3か月先まで */
+function staffMonths_() {
+  var t = today_().split('-'), y = +t[0], m = +t[1], out = [];
+  for (var i = 0; i < 4; i++) {
+    var mm = m + i, yy = y + Math.floor((mm - 1) / 12);
+    mm = ((mm - 1) % 12) + 1;
+    out.push(yy + '-' + ('0' + mm).slice(-2));
+  }
+  return out;
+}
+
+/** その月の日ごとの区分（診療日の表のまま）と、祝日の名前。未入力の日には、日曜・祝日だけ「休診日」の案を付ける */
+function staffMonth_(ym) {
+  var months = staffMonths_();
+  ym = String(ym || '');
+  if (months.indexOf(ym) < 0) ym = months[1];
+  var y = +ym.slice(0, 4), m = +ym.slice(5, 7);
+  var raw = readRawDays_(), hol = jpHolidays_(y);
+  var wd = ['日', '月', '火', '水', '木', '金', '土'];
+  var days = [];
+  for (var d = 1; d <= 31; d++) {
+    var dt = new Date(Date.UTC(y, m - 1, d));
+    if (dt.getUTCMonth() !== m - 1) break;
+    var s = ym + '-' + ('0' + d).slice(-2);
+    var r = raw[s], w = dt.getUTCDay();
+    var x = { d: s, w: wd[w], t: r ? r.t : '', h: hol[s] || '' };
+    if (!x.t && (w === 0 || x.h)) x.s = '休診日';
+    days.push(x);
+  }
+  return { ok: true, mode: 'month', ym: ym, months: months, types: TYPES, days: days };
+}
+
+/** 月の区分をまとめて保存する。すでにある日付の行は区分だけ直し、無い日付は下に足す */
+function staffMonthSet_(b) {
+  var list = Object.prototype.toString.call(b.changes) === '[object Array]' ? b.changes.slice(0, 124) : [];
+  var months = staffMonths_();
+  var want = {}, n = 0;
+  list.forEach(function (ch) {
+    var d = String((ch && ch.d) || ''), t = String((ch && ch.t) || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || months.indexOf(d.slice(0, 7)) < 0 || TYPES.indexOf(t) < 0) return;
+    if (!want[d]) n++;
+    want[d] = t;
+  });
+  if (!n) return list.length ? '変えられる日がありませんでした。' : '';
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var sh = sheet_(SHEET_DAYS);
+    if (!sh) { setup(); sh = sheet_(SHEET_DAYS); }
+    var last = sh.getLastRow();
+    var vals = last >= 2 ? sh.getRange(2, 1, last - 1, 2).getValues() : [];
+    vals.forEach(function (r, i) {
+      var d = dstr_(r[0]);
+      if (want[d] === undefined) return;
+      if (String(r[1] || '').trim() !== want[d]) sh.getRange(i + 2, 2, 1, 1).setValues([[want[d]]]);
+      delete want[d];
+    });
+    var add = [], holCache = {};
+    Object.keys(want).sort().forEach(function (d) {
+      var y = d.slice(0, 4);
+      if (!holCache[y]) holCache[y] = jpHolidays_(+y);
+      add.push([d, want[d], holCache[y][d] ? '祝日（' + holCache[y][d] + '）' : '']);
+    });
+    if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, 3).setValues(add);
+  } finally {
+    lock.releaseLock();
+  }
+  return n + ' 日分を保存しました。ホームページの予約表にも出ます。';
 }
 
 /** 管理画面のページを返す */
@@ -1175,6 +1252,33 @@ var STAFF_HTML = [
   '@keyframes bar{to{background-position:-200% 0}}',
   '.foot{margin-top:14px;font-size:13px}',
   '.foot a{color:var(--muted)}',
+  '.tabs{display:flex;gap:6px;background:var(--off);border-radius:14px;padding:4px;margin:4px 0 10px}',
+  '.tabs button{flex:1;border:0;background:transparent;border-radius:11px;padding:10px 6px;min-height:44px;font-weight:700;color:var(--muted);cursor:pointer}',
+  '.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(27,42,74,.12)}',
+  '.months{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px}',
+  '.months button{flex:0 0 auto}',
+  '.months button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}',
+  '.pal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}',
+  '.pal button{border:2px solid var(--line);background:#fff;border-radius:12px;min-height:46px;padding:6px 4px;font-weight:700;font-size:14.5px;cursor:pointer;line-height:1.25}',
+  '.pal button.on{box-shadow:0 0 0 3px rgba(42,111,176,.25);border-color:var(--ink)}',
+  '.k-診療日{color:#1B1B1B}.k-看護師対応日{color:#2E8B2E}.k-午前診療{color:#1E73D2}.k-午後診療{color:#E0700F}.k-休診日{color:#D2232A}',
+  '.bg-診療日{background:#F2F2F2}.bg-看護師対応日{background:#EAF6E6}.bg-午前診療{background:#E6F0FB}.bg-午後診療{background:#FDF0E2}.bg-休診日{background:#FCE8EA}',
+  '.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}',
+  '.cal .wh{text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);padding:2px 0}',
+  '.cal .wh.sun{color:var(--red)}.cal .wh.sat{color:var(--accent)}',
+  '.cal button.dd{border:1.5px solid var(--line);border-radius:10px;min-height:62px;padding:4px 2px;cursor:pointer;background:#fff;text-align:center;line-height:1.2;position:relative}',
+  '.cal button.dd b{display:block;font-size:16px;color:var(--ink)}',
+  '.cal button.dd span{display:block;font-size:11px;font-weight:700;margin-top:3px;word-break:keep-all}',
+  '.cal button.dd.sun b{color:var(--red)}',
+  '.cal button.dd.empty{border-style:dashed;background:#fff}',
+  '.cal button.dd.empty span{color:#9AA4B5}',
+  '.cal button.dd.chg{border-color:var(--ink);border-width:2px}',
+  '.cal button.dd.chg::after{content:\'\';position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--accent)}',
+  '.cal button.dd i{display:block;font-style:normal;font-size:9.5px;color:var(--red);margin-top:1px}',
+  '.sum{font-size:14px;margin:12px 0 4px;background:var(--pink);border-radius:12px;padding:10px 12px;color:var(--ink)}',
+  '.sum.warn{background:var(--amber-bg)}',
+  '.savebar{position:sticky;bottom:0;margin-top:10px;padding:10px 0;background:#fff}',
+  '.savebar .btn{width:100%;font-size:17px;min-height:52px}',
   '[hidden]{display:none !important}',
   '@media (min-width:560px){.grid{grid-template-columns:repeat(4,1fr)}.cell{min-height:112px}}',
   '</style>',
@@ -1194,6 +1298,22 @@ var STAFF_HTML = [
   '    <label class="keep"><input type="checkbox" id="keep" checked> この端末に覚えておく</label>',
   '    <button class="btn pri" id="enter" type="button">開く</button>',
   '    <div class="err" id="loginErr" hidden></div>',
+  '  </div>',
+  '',
+  '  <div class="tabs" id="tabs" hidden>',
+  '    <button type="button" data-tab="slot" class="on">枠の開け閉め</button>',
+  '    <button type="button" data-tab="month">月の診療予定</button>',
+  '  </div>',
+  '',
+  '  <div id="monthView" hidden>',
+  '    <div class="months" id="months"></div>',
+  '    <p class="note">① 下の色を選ぶ　② 日付を押す。ホームページの予定表と同じ色です。押した日は、その区分になります。</p>',
+  '    <div class="pal" id="pal"></div>',
+  '    <div class="cal" id="cal"></div>',
+  '    <div class="row" style="margin-top:10px"><button class="btn" id="mfill" type="button">未入力の日を、選んだ色で全部うめる</button></div>',
+  '    <div id="msum"></div>',
+  '    <p class="note">青い点のある日は、まだ保存していない日です。日曜と祝日には、先に「休診日」を入れてあります。</p>',
+  '    <div class="savebar"><button class="btn pri" id="msave" type="button" disabled>保存する</button></div>',
   '  </div>',
   '',
   '  <div id="app" hidden>',
@@ -1254,7 +1374,7 @@ var STAFF_HTML = [
   '  }',
   '',
   '  function showLogin(msg) {',
-  '    $(\'app\').hidden = true; $(\'reload\').hidden = true; $(\'login\').hidden = false;',
+  '    $(\'app\').hidden = true; $(\'tabs\').hidden = true; $(\'monthView\').hidden = true; $(\'reload\').hidden = true; $(\'login\').hidden = false;',
   '    var e = $(\'loginErr\'); e.hidden = !msg; e.textContent = msg || \'\';',
   '    $(\'key\').value = \'\';',
   '  }',
@@ -1272,7 +1392,7 @@ var STAFF_HTML = [
   '      SEL = r.days.length ? r.days[0].d : \'\';',
   '      for (var i = 0; i < r.days.length; i++) if (r.days[i].t && r.days[i].t !== \'休診日\') { SEL = r.days[i].d; break; }   // はじめは、いちばん近い受付日',
   '    }',
-  '    $(\'login\').hidden = true; $(\'app\').hidden = false; $(\'reload\').hidden = false;',
+  '    $(\'login\').hidden = true; $(\'tabs\').hidden = false; if (TAB === \'slot\') $(\'app\').hidden = false; $(\'reload\').hidden = false;',
   '    $(\'forget\').hidden = !!r.open;   // 合言葉なしの時は「合言葉を消す」を出さない',
   '    $(\'sub\').textContent = (r.name || \'南相馬アニマルクリニック\') + \'・\' + r.at + \' 時点\';',
   '    render();',
@@ -1397,7 +1517,7 @@ var STAFF_HTML = [
   '  }',
   '  $(\'mClose\').addEventListener(\'click\', function () { multi(\'x\'); });',
   '  $(\'mOpen\').addEventListener(\'click\', function () { multi(\'auto\'); });',
-  '  $(\'reload\').addEventListener(\'click\', function () { if (!BUSY) load(); });',
+  '  $(\'reload\').addEventListener(\'click\', function () { if (BUSY) return; if (TAB === \'month\') { if (MV) loadMonth(MV.ym); } else load(); });',
   '  $(\'forget\').addEventListener(\'click\', function (e) { e.preventDefault(); KEY = \'\'; store(\'\'); VIEW = null; showLogin(\'\'); });',
   '  function enter() {',
   '    var v = $(\'key\').value.trim();',
@@ -1408,6 +1528,110 @@ var STAFF_HTML = [
   '  }',
   '  $(\'enter\').addEventListener(\'click\', enter);',
   '  $(\'key\').addEventListener(\'keydown\', function (e) { if (e.key === \'Enter\') enter(); });',
+  '',
+  '',
+  '  // ===== 月の診療予定 =====',
+  '  var TAB = \'slot\', MV = null, PEN = {}, BRUSH = \'診療日\';',
+  '  var SHORT = { \'診療日\': \'診療\', \'看護師対応日\': \'看護師\', \'午前診療\': \'午前\', \'午後診療\': \'午後\', \'休診日\': \'休診\' };',
+  '  var ORDER = [\'診療日\', \'看護師対応日\', \'午前診療\', \'午後診療\', \'休診日\'];',
+  '  function setTab(t) {',
+  '    TAB = t;',
+  '    var bs = $(\'tabs\').querySelectorAll(\'button\');',
+  '    for (var i = 0; i < bs.length; i++) bs[i].className = bs[i].getAttribute(\'data-tab\') === t ? \'on\' : \'\';',
+  '    $(\'app\').hidden = t !== \'slot\'; $(\'monthView\').hidden = t !== \'month\';',
+  '    if (t === \'month\' && !MV) loadMonth(\'\');',
+  '  }',
+  '  function pendingCount() { return Object.keys(PEN).length; }',
+  '  function loadMonth(ym) {',
+  '    if (pendingCount() && !confirmLeave()) return;',
+  '    busy(true);',
+  '    call({ action: \'staff_month\', ym: ym }, onMonth);',
+  '  }',
+  '  function confirmLeave() { return window.confirm(\'保存していない変更があります。保存せずに移りますか？\'); }',
+  '  function onMonth(r) {',
+  '    busy(false);',
+  '    if (!r || !r.ok) {',
+  '      var code = r && r.code;',
+  '      if (code === \'auth\' || code === \'unset\' || code === \'locked\') { showLogin(r.message); return; }',
+  '      toast((r && r.message) || \'うまく動きませんでした。\'); return;',
+  '    }',
+  '    MV = r; PEN = {};',
+  '    r.days.forEach(function (x) { if (!x.t && x.s) PEN[x.d] = x.s; });   // 日曜・祝日の案を先に入れておく',
+  '    if (r.note) toast(r.note);',
+  '    renderMonth();',
+  '  }',
+  '  function curType(x) { return PEN[x.d] !== undefined ? PEN[x.d] : x.t; }',
+  '  function renderMonth() {',
+  '    if (!MV) return;',
+  '    var mh = \'\';',
+  '    MV.months.forEach(function (ym) { mh += \'<button type="button" class="btn sm\' + (ym === MV.ym ? \' on\' : \'\') + \'" data-ym="\' + ym + \'">\' + (+ym.slice(0, 4)) + \'年\' + (+ym.slice(5)) + \'月</button>\'; });',
+  '    $(\'months\').innerHTML = mh;',
+  '    var ph = \'\';',
+  '    ORDER.forEach(function (t) { ph += \'<button type="button" class="bg-\' + t + \' k-\' + t + (t === BRUSH ? \' on\' : \'\') + \'" data-brush="\' + t + \'">\' + t + \'</button>\'; });',
+  '    $(\'pal\').innerHTML = ph;',
+  '    var wh = [\'日\', \'月\', \'火\', \'水\', \'木\', \'金\', \'土\'];',
+  '    var ch = \'\';',
+  '    wh.forEach(function (w, i) { ch += \'<div class="wh\' + (i === 0 ? \' sun\' : i === 6 ? \' sat\' : \'\') + \'">\' + w + \'</div>\'; });',
+  '    var lead = wh.indexOf(MV.days[0].w);',
+  '    for (var i = 0; i < lead; i++) ch += \'<div></div>\';',
+  '    var offs = [], empty = 0;',
+  '    MV.days.forEach(function (x) {',
+  '      var t = curType(x), dn = +x.d.slice(8);',
+  '      if (t === \'休診日\') offs.push(dn);',
+  '      if (!t) empty++;',
+  '      ch += \'<button type="button" class="dd\' + (x.w === \'日\' || x.h ? \' sun\' : \'\') + (t ? \' bg-\' + t : \' empty\') + (PEN[x.d] !== undefined ? \' chg\' : \'\') + \'" data-day="\' + x.d + \'" aria-label="\' + (+x.d.slice(5, 7)) + \'月\' + dn + \'日 \' + (t || \'未入力\') + \'">\' +',
+  '        \'<b>\' + dn + \'</b><span class="\' + (t ? \'k-\' + t : \'\') + \'">\' + (t ? SHORT[t] : \'未入力\') + \'</span>\' + (x.h ? \'<i>\' + esc(x.h) + \'</i>\' : \'\') + \'</button>\';',
+  '    });',
+  '    $(\'cal\').innerHTML = ch;',
+  '    var m = +MV.ym.slice(5);',
+  '    var sum = \'<div class="sum">\' + m + \'月の休診日は \' + (offs.length ? offs.join(\'・\') + \' 日\' : \'まだありません\') + \'</div>\';',
+  '    if (empty) sum += \'<div class="sum warn">まだ入っていない日が \' + empty + \' 日あります。入っていない日は、Web予約を受け付けません。</div>\';',
+  '    $(\'msum\').innerHTML = sum;',
+  '    var n = pendingCount();',
+  '    $(\'mfill\').disabled = !empty;',
+  '    $(\'mfill\').textContent = empty ? \'未入力の \' + empty + \' 日を「\' + BRUSH + \'」でうめる\' : \'未入力の日はありません\';',
+  '    $(\'msave\').disabled = !n;',
+  '    $(\'msave\').textContent = n ? \'保存する（\' + n + \' 日分）\' : \'保存ずみ\';',
+  '  }',
+  '  $(\'tabs\').addEventListener(\'click\', function (e) {',
+  '    var b = e.target.closest && e.target.closest(\'[data-tab]\');',
+  '    if (!b || BUSY) return;',
+  '    var t = b.getAttribute(\'data-tab\');',
+  '    if (t === TAB) return;',
+  '    if (TAB === \'month\' && pendingCount() && !confirmLeave()) return;',
+  '    if (TAB === \'month\') { MV = null; PEN = {}; }',
+  '    setTab(t);',
+  '    if (t === \'slot\') load();   // 月の予定を変えた後は、枠の画面も新しくする',
+  '  });',
+  '  $(\'monthView\').addEventListener(\'click\', function (e) {',
+  '    if (BUSY || !e.target.closest) return;',
+  '    var ym = e.target.closest(\'[data-ym]\');',
+  '    if (ym) { if (ym.getAttribute(\'data-ym\') !== MV.ym) loadMonth(ym.getAttribute(\'data-ym\')); return; }',
+  '    var br = e.target.closest(\'[data-brush]\');',
+  '    if (br) { BRUSH = br.getAttribute(\'data-brush\'); renderMonth(); return; }',
+  '    var dd = e.target.closest(\'[data-day]\');',
+  '    if (dd) {',
+  '      var d = dd.getAttribute(\'data-day\'), x = null;',
+  '      MV.days.forEach(function (y) { if (y.d === d) x = y; });',
+  '      if (!x) return;',
+  '      if (x.t === BRUSH) delete PEN[d];   // 表と同じ区分に戻したら、変更なし',
+  '      else PEN[d] = BRUSH;',
+  '      renderMonth();',
+  '    }',
+  '  });',
+  '  $(\'mfill\').addEventListener(\'click\', function () {',
+  '    if (BUSY || !MV) return;',
+  '    MV.days.forEach(function (x) { if (!curType(x)) PEN[x.d] = BRUSH; });',
+  '    renderMonth();',
+  '  });',
+  '  $(\'msave\').addEventListener(\'click\', function () {',
+  '    if (BUSY || !MV) return;',
+  '    var ch = Object.keys(PEN).map(function (d) { return { d: d, t: PEN[d] }; });',
+  '    if (!ch.length) return;',
+  '    busy(true);',
+  '    call({ action: \'staff_month_set\', ym: MV.ym, changes: ch }, onMonth);',
+  '  });',
+  '  window.addEventListener(\'beforeunload\', function (e) { if (TAB === \'month\' && pendingCount()) { e.preventDefault(); e.returnValue = \'\'; } });',
   '',
   '  KEY = stored();',
   '  load();   // 合言葉なしの設定なら、そのまま開く。要る時は、入力の画面になる',

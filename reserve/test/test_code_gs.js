@@ -770,4 +770,38 @@ test('カレンダー連携を切っていても、枠の開け閉めは使え�
   assert.strictEqual(post(env, baseBody(dNurse, { menu: 'nail', c1: { d: dNurse, t: '10:00' } })).code, 'full');
 });
 
+test('管理画面：月の診療予定を画面から入れると「診療日」の表に入り、ホームページの予約表にも出る', () => {
+  const env = freshEnv();
+  const ym = today.slice(0, 7);
+  let v = staff(env, { action: 'staff_month', ym });
+  assert.strictEqual(v.ok, true);
+  assert.strictEqual(v.ym, ym);
+  assert.strictEqual(v.months.length, 4);
+  assert.ok(v.days.length >= 28);
+  assert.strictEqual(v.days.find((x) => x.d === d1).t, '診療日', '表にある日は、そのまま');
+  const sun = v.days.find((x) => x.w === '日' && !x.t);
+  if (sun) assert.strictEqual(sun.s, '休診日', '未入力の日曜には休診日の案');
+  // 合言葉がちがうと、何も変えない
+  assert.strictEqual(staff(env, { action: 'staff_month_set', ym, changes: [{ d: d1, t: '休診日' }] }, 'WRONG').code, 'auth');
+  const rowsBefore = env.sheets['診療日'].rows.length;
+  // 既存の日を変え、無い日を足す。おかしな区分・範囲外の月は使わない
+  const newDay = addDays(today, 3);
+  const exist = env.sheets['診療日'].rows.some((r) => String(r[0]) === newDay);
+  v = staff(env, { action: 'staff_month_set', ym, changes: [
+    { d: d1, t: '午後診療' }, { d: newDay, t: '看護師対応日' }, { d: d1, t: 'ずる' }, { d: '2099-01-01', t: '診療日' }] });
+  assert.strictEqual(v.ok, true);
+  assert.ok(/日分を保存しました/.test(v.note), v.note);
+  const rows = env.sheets['診療日'].rows;
+  assert.strictEqual(rows.filter((r) => String(r[0]) === d1).length, 1, '同じ日付の行を二重に作らない');
+  assert.strictEqual(rows.find((r) => String(r[0]) === d1)[1], '午後診療');
+  if (!exist && newDay.slice(0, 7) === ym) assert.strictEqual(rows.length, rowsBefore + 1);
+  assert.ok(!rows.some((r) => String(r[0]) === '2099-01-01'));
+  // 予約の表（公開）に反映
+  const a = get(env);
+  const day = a.days.find((x) => x.d === d1);
+  if (day) assert.strictEqual(day.t, '午後診療');
+  // 個人情報は返さない
+  assert.ok(!JSON.stringify(v).includes('090-'));
+});
+
 console.log('\n' + passed + ' tests passed');
